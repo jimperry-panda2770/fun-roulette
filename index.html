@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; manifest-src 'self'; connect-src 'self' https://api.open-meteo.com https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<title>Fun Roulette</title>
+<meta name="claude:search" content="An app that picks something fun or relaxing to do. A person lists activities with photos, reminders and lengths of time, taps Spin, and a wheel with one color slice for each activity lands on one and how long to do it. Includes a countdown, filters for time, place and weather, a plan that fills an hour, small weekly goals, a count of what gets done, and six color themes.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Can't decide what to do? Spin.">
+<meta name="theme-color" content="#2a1a5e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="update" role="status"></div>
+<div id="timer" role="region" aria-label="Countdown"></div>
+<div id="app"><p class="loading">Opening Fun Roulette…</p></div>
+<dialog id="sheet" aria-labelledby="sheet-title"></dialog>
+<dialog id="tour" aria-labelledby="tour-title"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="say" class="sr" role="status" aria-live="assertive"></div>
+<noscript>Fun Roulette needs JavaScript turned on.</noscript>
+<script src="version.js"></script>
+<script src="ideas.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

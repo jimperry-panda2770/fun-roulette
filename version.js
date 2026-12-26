@@ -1,0 +1,27 @@
+// The ONE file to change for every update: raise "version" and add a note at the TOP of the list.
+// "main" is the one line people see when an update is ready. "items" is the full list, shown under What's new.
+self.APP = {
+  id: 'fun-roulette',
+  name: 'Fun Roulette',
+  version: '1.0.0',
+  url: 'https://jimperry-panda2770.github.io/fun-roulette/',
+  // The address that receives feedback. It can only add feedback, never show it.
+  inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
+  // The page that lists all the apps. Credits links to it.
+  more: 'https://jimperry-panda2770.github.io/app-list/',
+  notes: [
+    { version: '1.0.0', date: 'December 26, 2026', main: 'The first version.', items: [
+      'Spin the wheel to land on something fun or relaxing to do, and for how long.',
+      'The wheel has one color slice for each of your activities, so it grows with your list.',
+      'Give each activity one time, a few times to be surprised by, or no time at all.',
+      'Add a photo and a reminder, so you know what it is and where to find it.',
+      'A big countdown with a heads-up before time runs out.',
+      'Tell the wheel how much time you have, inside or outside, and whether screens are okay.',
+      'Plan my hour lines up a few activities to fill the time you have.',
+      'The weather check can leave out outside activities when it\u2019s wet, stormy or extreme.',
+      'A Huzzah for new things, getting moving and breaks from screens, plus three little goals each week.',
+      'My fun counts what you do and what you love.',
+      'Six color themes, including Fantastic, with light, dark and high contrast.'
+    ] }
+  ]
+};
