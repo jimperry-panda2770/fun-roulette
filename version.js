@@ -3,13 +3,16 @@
 self.APP = {
   id: 'fun-roulette',
   name: 'Fun Roulette',
-  version: '1.0.1',
+  version: '1.0.2',
   url: 'https://jimperry-panda2770.github.io/fun-roulette/',
   // The address that receives feedback. It can only add feedback, never show it.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
   // The page that lists all the apps. Credits links to it.
   more: 'https://jimperry-panda2770.github.io/app-list/',
   notes: [
+    { version: '1.0.2', date: 'December 26, 2026', main: 'A clearer read aloud button.', items: [
+      'The read aloud button is now a letter A with sound waves, so it doesn\u2019t look like a volume switch.'
+    ] },
     { version: '1.0.1', date: 'December 26, 2026', main: 'A picture shows when you share the app.', items: [
       'Send someone a link to the app and the message now shows its picture, name and what it does.'
     ] },
