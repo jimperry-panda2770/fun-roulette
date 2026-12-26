@@ -25,7 +25,7 @@ const times = n => n === 1 ? 'once' : n === 2 ? 'twice' : n + ' times';
 const same = s => String(s).trim().toLowerCase();
 const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
 const say = t => { $('#say').textContent = ''; setTimeout(() => { $('#say').textContent = t; }, 60); };
-function toast(t) { const el = $('#toast'); el.textContent = t; clearTimeout(toast.t); toast.t = setTimeout(() => { el.textContent = ''; }, 5000); }
+function toast(t) { if (Working.on) { Working.done(t); return; } const el = $('#toast'); el.textContent = t; clearTimeout(toast.t); toast.t = setTimeout(() => { el.textContent = ''; }, 5000); }
 const mmss = n => (n >= 3600 ? Math.floor(n / 3600) + ':' + String(Math.floor(n % 3600 / 60)).padStart(2, '0') : Math.floor(n / 60)) + ':' + String(n % 60).padStart(2, '0');
 const minText = n => n === 1 ? '1 minute' : n === 60 ? '1 hour' : n > 60 && n % 60 === 0 ? n / 60 + ' hours' : n + ' minutes';
 const longText = n => n < 60 ? n + ' min' : Math.floor(n / 60) + ' hr' + (n % 60 ? ' ' + n % 60 + ' min' : '');
@@ -115,6 +115,7 @@ const badOut = () => { const w = skyNow(); return !skyOk && w ? skyWhy(w) : ''; 
 const skyText = () => { const w = skyNow(); if (skyBusy) return 'Checking the weather…'; if (skySay) return skySay; if (!w) return ''; const y = skyWhy(w); return `${y || 'Good for outside'}, ${w.temp}°F. ${y ? (skyOk ? 'Outside is back on the wheel.' : 'Outside activities are off the wheel.') : ''}`; };
 async function checkSky(asked) {
   if (!D.settings.weather || skyBusy || (!asked && skyNow())) return;
+  if (asked) Working.show('Checking the weather…');
   skyBusy = true; skySay = ''; showSky();
   try {
     if (!navigator.geolocation || window.claude) throw { code: 9 };
@@ -128,7 +129,7 @@ async function checkSky(asked) {
     if (e.code === 1) { D.settings.weather = false; save(); }
     skySay = e.code === 1 ? 'Location is blocked, so the weather check is off. You can allow it in your browser\'s site settings.' : e.code === 9 ? 'The weather check works once the app is on its own web address.' : 'Couldn\'t get the weather right now. Nothing was taken off the wheel.';
   }
-  skyBusy = false; showSky();
+  skyBusy = false; showSky(); if (asked) skySay ? Working.fail(skySay) : Working.done('The weather check is on.');
 }
 function showSky() {
   if (!landed && !spinning && tab === 'spin') draw();
@@ -633,7 +634,7 @@ function feedbackSheet() {
     const box = store.get('outbox') || []; box.push({ app: APP.id, id: newId(), phone: phoneId(), version: APP.version, stars: stars === had ? 0 : stars, kind: comment ? d.get('kind') : 'Rating', comment, admin: false });
     if (!store.set('outbox', box.slice(-20))) throw 'This phone wouldn’t save it. Check that private browsing is off.';
     if (stars) store.set('stars', stars);
-    const go = $('.foot .main', sheet); go.disabled = true; go.textContent = 'Sending…'; const left = await sendBox(); close(); toast(left ? 'Saved. It will be sent later, by itself.' : 'Sent. Thank you!');
+    Working.show('Sending…'); const left = await sendBox(); close(); Working.done(left ? 'Saved. It will be sent later, by itself.' : 'Sent. Thank you!');
   }, 'Cancel');
   const f = $('form', sheet); f.addEventListener('input', e => { if (e.target.name === 'stars') $('output', f).textContent = WORDS5[e.target.value]; });
 }
@@ -676,12 +677,12 @@ async function backup() {
 async function restore(file) {
   try {
     const x = JSON.parse(await file.text()); if (x?.app !== APP.id || !Array.isArray(x.data?.things)) throw 0;
-    const d = tidy(x.data); ask('Restore this backup?', `It has ${d.things.length} activities and ${d.picks.length} times done. They replace what's on this phone now.`, 'Restore', async () => {
+    const d = tidy(x.data); ask('Restore this backup?', `It has ${d.things.length} activities and ${d.picks.length} times done. They replace what's on this phone now.`, 'Restore', () => Working.run('Bringing back your backup…', async () => {
       PLAN = null; keepPlan(); if (RUN) dropRun(); else tick();
       D = d; D.seen.samples = true; let lost = 0; try { await photos.clear(); } catch { /* none kept */ }
       for (const f of D.things) if (f.pic) { try { const [, b64] = /^data:image\/jpeg;base64,([\w+/=]+)$/.exec(x.photos?.[f.id]) || []; if (!b64) throw 0; await photos.put(f.id, new Blob([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], { type: 'image/jpeg' })); } catch { f.pic = false; lost++; } }
       save(); landed = null; draw('h1'); toast(lost ? `Restored, but ${lost} photos couldn't be.` : 'Restored.');
-    });
+    }, 120));
   } catch { toast('That isn\'t a Fun Roulette backup file.'); }
 }
 
@@ -716,7 +717,7 @@ const DO = {
   clearsamples: () => ask('Remove the examples?', 'Your own activities and history stay.', 'Remove the examples', () => { if (RUN && byId(RUN.thing)?.sample) dropRun(); clearSamples(); if (PLAN?.steps.some(x => !byId(x.id))) { PLAN = null; keepPlan(); } tick(); D.seen.exnote = true; landed = null; seenNow = []; later('h1'); toast('Examples removed.'); }),
   aloud, install,
   sound: () => { const s = D.settings; s.sound = !s.sound; save(); const y = scrollY; if (!spinning) { draw('#sound'); scrollTo(0, y); } if (s.sound) ding(); else $('#sound').classList.add('flash'); toast(s.sound ? 'Sound is on.' : 'Sound is off.'); },
-  wizard: () => wizard(0), wizback: () => wizard(wiz - 1), close, backup, checkupdate: () => checkUpdate(true), update: applyUpdate, later: () => { $('#update').innerHTML = ''; },
+  wizard: () => wizard(0), wizback: () => wizard(wiz - 1), close, backup: () => Working.run('Making the backup…', backup, 120), checkupdate: () => checkUpdate(true), update: applyUpdate, later: () => { $('#update').innerHTML = ''; },
   less: b => stepBy(b, -1), moretime: b => stepBy(b, 1),
   erase: () => ask('Erase everything?', 'Every activity, photo and all history on this phone will be gone. This can\'t be undone unless you saved a backup.', 'Erase everything', () => { photos.clear().catch(() => {}); PLAN = null; keepPlan(); dropRun(); SKY = null; store.set('sky', null); D = fresh(); D.seen.samples = true; landed = null; save(); tab = 'spin'; draw(); wizard(0); }, 'danger')
 };
@@ -736,7 +737,7 @@ document.addEventListener('submit', async e => {
   }
   if (!submit) return;
   const er = $('.error', f); if (er) er.textContent = '';
-  try { await submit(d, f); } catch (x) { if (typeof x !== 'string') throw x; er.textContent = x; }
+  try { await Working.run('Saving…', () => submit(d, f), 120); } catch (x) { if (typeof x !== 'string') throw x; er.textContent = x; }
 });
 document.addEventListener('change', async e => {
   const t = e.target, s = D.settings;
@@ -746,7 +747,7 @@ document.addEventListener('change', async e => {
   else if (t.name === 'kind') E && (E.kindSet = true);
   else if (t.id === 'name' && E && !E.id && !E.kindSet) { const g = guessFun(t.value); for (const [k, v] of Object.entries(g)) { const r = $(`#editform [name=${k}][value=${v}]`); if (r) r.checked = true; } }
   else if (t.dataset.set) { s[t.dataset.set] = t.checked; save(); draw(); if (t.dataset.set === 'sound') ding(); if (t.dataset.set === 'weather') { skySay = ''; t.checked ? checkSky(true) : showSky(); } if (t.dataset.set === 'snow') showSky(); }
-  else if (t.id === 'photofile' && t.files[0]) { keepForm(); try { setPhoto(await shrink(t.files[0])); editSheet(); say('Photo added'); } catch (x) { editSheet(String(x)); } }
+  else if (t.id === 'photofile' && t.files[0]) { keepForm(); try { setPhoto(await Working.run('Adding the photo…', () => shrink(t.files[0]), 120)); editSheet(); say('Photo added'); } catch (x) { editSheet(String(x)); } }
   else if (t.id === 'show') { show = t.value; draw('#show'); } else if (t.id === 'period') { period = t.value; draw('#period'); }
   else if (t.id === 'restore' && t.files[0]) { restore(t.files[0]); t.value = ''; }
 });
@@ -788,10 +789,11 @@ async function checkUpdate(asked) {
   if (!reg) { if (asked) toast('Updates work once the app is on its own web address.'); return; }
   if (!asked && Date.now() - checkedAt < 60000) return;
   checkedAt = Date.now(); sendBox();
-  try { await reg.update(); if (asked) toast(reg.installing || reg.waiting ? 'An update is on its way. Watch for the message at the top.' : 'You have the newest version.'); offerUpdate(); }
-  catch { if (asked) toast('Can\'t check right now. Try again when you\'re online.'); }
+  if (asked) Working.show('Checking for updates…');
+  try { await reg.update(); if (asked) Working.done(reg.installing || reg.waiting ? 'An update is on its way. Watch for the message at the top.' : 'You have the newest version.'); offerUpdate(); }
+  catch { if (asked) Working.fail('Can\'t check right now. Try again when you\'re online.'); }
 }
-function applyUpdate(b) { updating = true; b.disabled = true; b.textContent = 'Updating…'; if (reg?.waiting) reg.waiting.postMessage('update'); else location.reload(); setTimeout(() => location.reload(), 6000); }
+function applyUpdate(b) { updating = true; b.disabled = true; Working.show('Updating…'); if (reg?.waiting) reg.waiting.postMessage('update'); else location.reload(); setTimeout(() => location.reload(), 6000); }
 
 /* ---------- Start ---------- */
 navigator.storage?.persist?.().catch(() => {});
