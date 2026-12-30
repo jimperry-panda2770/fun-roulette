@@ -19,8 +19,8 @@ const ICONS = { apps: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', info
   // One for each kind of activity
   move: 'M14.5 3a1.7 1.7 0 1 0 0 3.400a1.7 1.7 0 1 0 0-3.400M6 11l4-3l4 1.500l1.5 3l3.5 1M12 9.500l-2 5l4 2.500v4.500M10 14.500L8 18H4', kplay: 'M4 4h16v16H4zM8.5 8.500h.1M15.5 8.500h.1M12 12h.1M8.5 15.500h.1M15.5 15.500h.1', make: 'M4 20c0-3 1-5 3.5-5S11 17 9 19s-5 1-5 1M10 15L19 4l1.5 1.500L12 16.5', relax: 'M5 19C4 9 11 5 20 5c0 9-4 15-13 13M4 21c2-5 5-8 10-10', home: 'M3.5 11.500L12 4l8.5 7.500M6 10v10h12V10M10 20v-6h4v6', screen: 'M7 8h10a4 4 0 0 1 4 4.500l-.6 3.500a2.3 2.3 0 0 1-4 1L15 15.500H9L7.6 17a2.3 2.3 0 0 1-4-1L3 12.500A4 4 0 0 1 7 8M8 10.500v3M6.5 12h3M15 11h.1M17 13h.1' };
 // The read aloud icon is from Fluent System Icons, copyright (c) Microsoft Corporation, used under the MIT License: https://github.com/microsoft/fluentui-system-icons
-const icon = n => `<svg class="ico${n === 'more' || n === 'dots' ? ' fat' : ''}" viewBox="0 0 24 24" aria-hidden="true"><path${n === 'aloud' ? ' fill="currentColor" stroke="none"' : ''} d="${ICONS[n]}"/></svg>`;
-const line = (ico, text, act, id = '', now = '', more = '') => `<button class="ln" type="button" data-do="${act}" ${id ? `data-id="${id}"` : ''} ${more}>${icon(ico)}<span>${text}</span>${now ? `<small>${now}</small>` : ''}</button>`;
+const icon = n => `<svg class="ico${n === 'more' || n === 'dots' ? ' fat' : ''}" viewBox="0 0 24 24" aria-hidden="true" data-safe><path${n === 'aloud' ? ' fill="currentColor" stroke="none"' : ''} d="${ICONS[n]}"/></svg>`;
+const line = (ico, text, act, id = '', now = '', more = '') => `<button class="ln" type="button" data-do="${act}" ${id ? `data-id="${id}"` : ''} ${more}>${icon(ico)}<span data-safe>${text}</span>${now ? `<small>${now}</small>` : ''}</button>`;
 const times = n => n === 1 ? 'once' : n === 2 ? 'twice' : n + ' times';
 const same = s => String(s).trim().toLowerCase();
 const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
@@ -174,18 +174,32 @@ function clearSamples() { const gone = D.things.filter(x => x.sample && x.pic).m
 /* ---------- Screens ---------- */
 const TABS = [['spin', 'Spin'], ['things', 'Activities', 'list'], ['add', 'Add', 'plus'], ['fun', 'My fun', 'star'], ['more', 'More']];
 let tab = 'spin', landed = null, mins = 0, seenNow = [], spins = 0, spinning = false, angle = 0, period = 'all', show = 'all', seek = '';
-const title = (t, talk) => talk ? `<div class="hd"><h1 tabindex="-1">${t}</h1>${speakBtn()}</div>` : `<h1 tabindex="-1">${t}</h1>`;
+const title = (t, talk) => talk ? `<div class="hd"><h1 tabindex="-1" data-safe>${t}</h1>${speakBtn()}</div>` : `<h1 tabindex="-1" data-safe>${t}</h1>`;
 const topBtn = (act, name, ico, more = '') => `<button ${more} data-do="${act}" aria-label="${name}">${ico}</button>`;
 function draw(focus) {
+  if (tab === 'spin') trail.length = 0; Back.need(depth());
   applyLook(); document.documentElement.dataset.tab = tab;
   const here = tab === 'settings' ? 'more' : tab;
-  app.innerHTML = `<header class="top"><b>Fun Roulette</b><span class="tools">${topBtn('sound', 'Sound', `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS.note}${D.settings.sound ? '' : 'M3 3l18 18'}"/></svg>`, `id="sound" aria-pressed="${D.settings.sound}"`)}${topBtn('feedback', 'Feedback', icon('feedback'))}${topBtn('help', 'Help', icon('help'))}</span></header>
+  app.innerHTML = `<header class="top" data-safe><b>Fun Roulette</b><span class="tools">${topBtn('sound', 'Sound', `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS.note}${D.settings.sound ? '' : 'M3 3l18 18'}"/></svg>`, `id="sound" aria-pressed="${D.settings.sound}"`)}${topBtn('feedback', 'Feedback', icon('feedback'))}${topBtn('help', 'Help', icon('help'))}</span></header>
   ${canSave ? '' : '<p class="banner">This browser isn\'t letting the app save. Your activities will be gone when you close it.</p>'}
   <main class="${tab}${landed && tab === 'spin' ? ' landed' : ''}">${SCREENS[tab]()}</main>
-  <nav class="tabs" aria-label="Main menu">${TABS.map(([k, t, ico]) => { const menu = k === 'add' || k === 'more'; return `<button data-do="${menu ? k + 'sheet' : 'tab'}" data-id="${k}" class="${k === 'add' ? 'add' : ''}" ${k === here ? 'aria-current="page"' : ''} ${menu ? 'aria-haspopup="dialog"' : ''}><span class="pill">${icon(ico || k)}</span><span>${t}</span></button>`; }).join('')}</nav>`;
+  <nav class="tabs" data-safe aria-label="Main menu">${TABS.map(([k, t, ico]) => { const menu = k === 'add' || k === 'more'; return `<button data-do="${menu ? k + 'sheet' : 'tab'}" data-id="${k}" class="${k === 'add' ? 'add' : ''}" ${k === here ? 'aria-current="page"' : ''} ${menu ? 'aria-haspopup="dialog"' : ''}><span class="pill">${icon(ico || k)}</span><span>${t}</span></button>`; }).join('')}</nav>`;
   if (focus) (app.querySelector(focus) || app.querySelector('h1'))?.focus({ preventScroll: true });
 }
-const go = t => { if (spinning) return; hush(); tab = t; seek = ''; landed = null; lastTap = 'h1'; close(); draw('h1'); scrollTo(0, 0); };
+// The phone's Back button. Spin is the first screen. trail holds the screens passed on the way to this one.
+const trail = [];
+const depth = () => tab === 'spin' ? (landed || spinning ? 2 : 1) : 2 + trail.length;
+function stepBack() {
+  if (tab === 'spin' && !landed) return false;
+  hush(); if (tab === 'spin') landed = null; else { tab = trail.pop() || 'spin'; landed = null; seek = ''; }
+  lastTap = 'h1'; draw('h1'); scrollTo(0, 0); return true;
+}
+function goBack() {
+  if (spinning) { spin.reveal?.(); return true; }
+  if (Back.dirty(app)) { Back.ask(stepBack); return true; }
+  return stepBack();
+}
+const go = t => { if (spinning) return; hush(); if (t !== tab) { const i = trail.indexOf(t); if (i >= 0) trail.length = i; else if (tab !== 'spin') trail.push(tab); } tab = t; seek = ''; landed = null; lastTap = 'h1'; close(); draw('h1'); scrollTo(0, 0); };
 
 // One plain color slice for each activity that can come up right now. Which is which stays a surprise until it lands.
 let slices = 0;
@@ -199,7 +213,7 @@ function wheel() {
   const n = slices, size = 360 / n, edge = n > 60 ? .4 : n > 30 ? .8 : 1.5;
   const parts = n < 2 ? `<circle r="100" fill="${n ? sliceColor(0, 1) : 'var(--band)'}"/>${n ? `<path d="M0 0V-100" stroke="var(--rim)" stroke-width="${edge}"/>` : ''}`
     : Array.from({ length: n }, (_, i) => `<path d="M0 0L${pt(i * size - size / 2, 100)}A100 100 0 0 1 ${pt(i * size + size / 2, 100)}Z" fill="${sliceColor(i, n)}" stroke="var(--rim)" stroke-width="${edge}"/>`).join('');
-  return `<div class="wheelbox" ${!landed && !spinning && n ? 'data-do="spin"' : ''}><svg viewBox="-112 -118 224 232" aria-hidden="true"><circle r="110" fill="var(--rim)"/><g id="disc" style="transform:rotate(${angle}deg)">${parts}</g>
+  return `<div class="wheelbox" data-safe ${!landed && !spinning && n ? 'data-do="spin"' : ''}><svg viewBox="-112 -118 224 232" aria-hidden="true"><circle r="110" fill="var(--rim)"/><g id="disc" style="transform:rotate(${angle}deg)">${parts}</g>
   ${Array.from({ length: 24 }, (_, i) => { const [x, y] = pt(i * 15 + 7.5, 105).split(' '); return `<circle cx="${x}" cy="${y}" r="2.6" class="stud"/>`; }).join('')}
   <circle r="17" fill="var(--rim)"/><path stroke="var(--stud)" stroke-width="2" stroke-linejoin="round" fill="var(--stud)" d="M0 -9.500L2.6 -3.300L9 -2.900L4 1.400L5.6 7.700L0 4.200L-5.6 7.700L-4 1.400L-9 -2.900L-2.6 -3.300Z"/>
   <path id="pointer" d="M-10 -117H10L0 -92Z" fill="#fff" stroke="#000" stroke-width="3" stroke-linejoin="round"/></svg></div>`;
@@ -209,13 +223,13 @@ const radios = (name, list, now) => `<div class="choices">${Object.entries(list)
 const chips = (name, list, on = []) => `<div class="chips">${list.map(([v, t]) => `<label><input type="checkbox" name="${name}" value="${esc(v)}" ${on.includes(v) ? 'checked' : ''}><span>${esc(t)}</span></label>`).join('')}</div>`;
 const KIND_F = { any: 'Anything', off: 'No screens', ...Object.fromEntries(Object.entries(KINDS).map(([k, v]) => [k, v[0]])) };
 const filterText = () => [filter.time ? `${minText(filter.time)} or less` : '', filter.place === 'any' ? '' : PLACES[filter.place], filter.kind === 'any' ? '' : KIND_F[filter.kind], badOut() ? badOut() + ': no outside' : ''].filter(Boolean).join(', ') || 'Anything goes';
-const MOTION = { phone: 'Same as my phone', full: 'Full spin', gentle: 'Gentle spin', off: 'Off: just show it' };
+const MOTION = { phone: 'System', full: 'Full spin', gentle: 'Gentle spin', off: 'Off: just show it' };
 const swatch = k => { const c = LOOKS[k][1], n = c.length > 2 ? c : [...c, ...c, ...c, ...c]; return `<i class="swatch" style="background:conic-gradient(${n.map((x, i) => `${x} ${i * 360 / n.length}deg ${(i + 1) * 360 / n.length}deg`).join(',')})"></i>`; };
-const themePick = p => `<fieldset><legend>Color theme</legend><div class="looks">${radios(p + 'look', Object.fromEntries(Object.keys(LOOKS).map(k => [k, swatch(k) + LOOKS[k][0]])), D.settings.look)}</div></fieldset><fieldset><legend>Light or dark</legend>${seg(p + 'mode', { phone: 'Like my phone', light: 'Light', dark: 'Dark' }, D.settings.mode)}</fieldset>`;
+const themePick = p => `<fieldset><legend>Color theme</legend><div class="looks">${radios(p + 'look', Object.fromEntries(Object.keys(LOOKS).map(k => [k, swatch(k) + LOOKS[k][0]])), D.settings.look)}</div></fieldset><fieldset><legend>Light or dark</legend>${seg(p + 'mode', { phone: 'System', light: 'Light', dark: 'Dark' }, D.settings.mode)}</fieldset>`;
 const textPick = p => `<fieldset><legend>Text size</legend>${seg(p + 'text', TEXTS, D.settings.text)}</fieldset><fieldset><legend>Lettering</legend>${seg(p + 'font', { plain: 'Standard', atkinson: 'Atkinson', lexend: 'Lexend' }, D.settings.font)}<span class="hint">Atkinson is made for low vision. Lexend is made for easier reading.</span></fieldset>`;
 const row = (f, name, sub, main, dots) => `<li>${f ? thumb(f) : ''}<div class="who">${name}<p>${sub}</p></div>${main}${dots}</li>`;
 const dotsBtn = (id, name) => `<button class="dots" data-do="menu" data-id="${id}" aria-haspopup="dialog" aria-label="More for ${esc(name)}">${icon('dots')}</button>`;
-const btn = (d, f, t, cls = '') => `<button class="btn ${cls}" data-do="${d}" data-id="${f.id}" aria-label="${t}: ${esc(f.name)}">${t}</button>`;
+const btn = (d, f, t, cls = '') => `<button data-safe class="btn ${cls}" data-do="${d}" data-id="${f.id}" aria-label="${t}: ${esc(f.name)}">${t}</button>`;
 const when = at => new Date(at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 const SCREENS = {
   spin() {
@@ -223,12 +237,12 @@ const SCREENS = {
     if (landed) {
       const f = landed, pic = PICS.get(f.id);
       return `<div class="hero">${speakBtn()}${pic ? `<div class="shot"><img src="${pic}" alt="Your photo of ${esc(f.name)}"></div>` : wheel()}<div class="answer"><h1 tabindex="-1" class="result">${esc(f.name)}</h1><p class="long">${mins ? 'for ' + minText(mins) : 'for as long as you like'}</p>${f.note ? `<p>${esc(f.note)}</p>` : ''}<p class="small">${doneText(f.name)}</p></div>
-      <button class="btn main big" data-do="begin" data-id="${f.id}">Let's do it</button><div class="pair"><button class="btn" data-do="spin">Spin again</button><button class="btn" data-do="nottoday" data-id="${f.id}">Not today</button></div></div>`;
+      <button data-safe class="btn main big" data-do="begin" data-id="${f.id}">Let's do it</button><div class="pair"><button data-safe class="btn" data-do="spin">Spin again</button><button data-safe class="btn" data-do="nottoday" data-id="${f.id}">Not today</button></div></div>`;
     }
     const some = D.things.some(f => !f.paused), why = some ? 'Nothing fits right now. Activities may be filtered out or set to Not today.' : D.things.length ? 'Everything is put away.' : 'Add a few things you like, and the wheel will pick for you.';
-    return `<div class="hero">${hasSamples() && !D.seen.exnote ? '<div class="once"><p>These are <b>examples</b> to try.</p><button class="btn" data-do="clearsamples">Remove</button><button class="btn" data-do="keepsamples">Keep</button></div>' : ''}<div class="hrow"><i></i>${title(list.length ? 'What should we do?' : 'The wheel is empty')}${speakBtn()}</div>${wheel()}
-      ${list.length ? '<button class="btn main big" data-do="spin">Spin</button>' : `<p>${why}</p>${some ? '<button class="btn main big" data-do="clearfilters">Put everything back</button>' : '<button class="btn main big" data-do="addsheet">Add something fun</button>'}`}
-      <div class="chiprow"><button class="chip" data-do="filtersheet" aria-haspopup="dialog"><span class="sr">Choose from: </span>${filterText()}${off ? `, ${off} off today` : ''}${icon('down')}</button><button class="chip" data-do="plan" aria-haspopup="dialog">Plan my hour</button></div></div>`;
+    return `<div class="hero">${hasSamples() && !D.seen.exnote ? '<div class="once"><p>These are <b>examples</b> to try.</p><button data-safe class="btn" data-do="clearsamples">Remove</button><button data-safe class="btn" data-do="keepsamples">Keep</button></div>' : ''}<div class="hrow"><i></i>${title(list.length ? 'What should we do?' : 'The wheel is empty')}${speakBtn()}</div>${wheel()}
+      ${list.length ? '<button data-safe class="btn main big" data-do="spin">Spin</button>' : `<p>${why}</p>${some ? '<button data-safe class="btn main big" data-do="clearfilters">Put everything back</button>' : '<button data-safe class="btn main big" data-do="addsheet">Add something fun</button>'}`}
+      <div class="chiprow"><button class="chip" data-safe data-do="filtersheet" aria-haspopup="dialog"><span class="sr">Choose from: </span>${filterText()}${off ? `, ${off} off today` : ''}${icon('down')}</button><button class="chip" data-safe data-do="plan" aria-haspopup="dialog">Plan my hour</button></div></div>`;
   },
   things() {
     const q = same(seek), list = D.things.filter(f => !q || same(f.name + ' ' + f.note + ' ' + KINDS[f.kind][0]).includes(q)).filter(f => show === 'all' || (show === 'away' ? f.paused : f.kind === show)).sort((a, b) => a.paused - b.paused || a.name.localeCompare(b.name));
@@ -243,7 +257,7 @@ const SCREENS = {
     list.forEach(p => { const k = same(p.name), x = g[k] ||= { name: p.name, n: 0, mins: 0, last: '' }; x.n++; x.mins += p.mins; if (p.at > x.last) { x.last = p.at; x.name = p.name; } });
     const top = Object.values(g).sort((a, b) => b.n - a.n || (a.last < b.last ? 1 : -1)), most = top[0]?.n || 1, sum = list.reduce((a, p) => a + p.mins, 0);
     return `<div class="bar2">${title('My fun', true)}${D.picks.length ? `<select id="period" class="pick" aria-label="Show">${[['all', 'All time'], ['30', 'Last 30 days'], ['7', 'Last 7 days']].map(([v, t]) => `<option value="${v}" ${v === period ? 'selected' : ''}>${t}</option>`).join('')}</select>` : ''}</div>${D.settings.goals ? goalHtml() : ''}
-    ${D.picks.length ? `${top.length ? `<p>Done ${times(list.length)}${sum ? `, ${longText(sum)} in all` : ''}.</p><ol class="ledger rows" id="top">${top.map(t => { const l = likeOf(t.name); return `<li><div class="who"><h2>${esc(t.name)}</h2>${l ? `<p>${LIKES[l]}</p>` : ''}<div class="bar" style="width:${100 * t.n / most}%"></div></div><p class="much"><b>${t.n} ${t.n === 1 ? 'time' : 'times'}</b><br><span class="soft small">${t.mins ? longText(t.mins) : day(iso(new Date(t.last)))}</span></p></li>`; }).join('')}</ol>` : '<p class="empty">Nothing in this time.</p>'}${list.length ? '<button class="btn" data-do="history">See every time</button>' : ''}`
+    ${D.picks.length ? `${top.length ? `<p>Done ${times(list.length)}${sum ? `, ${longText(sum)} in all` : ''}.</p><ol class="ledger rows" id="top">${top.map(t => { const l = likeOf(t.name); return `<li><div class="who"><h2>${esc(t.name)}</h2>${l ? `<p>${LIKES[l]}</p>` : ''}<div class="bar" style="width:${100 * t.n / most}%"></div></div><p class="much"><b>${t.n} ${t.n === 1 ? 'time' : 'times'}</b><br><span class="soft small">${t.mins ? longText(t.mins) : day(iso(new Date(t.last)))}</span></p></li>`; }).join('')}</ol>` : '<p class="empty">Nothing in this time.</p>'}${list.length ? '<button data-safe class="btn" data-do="history">See every time</button>' : ''}`
     : '<p class="empty">Each time you start something, it\'s counted here. Over time you\'ll see what you really like.</p>'}`;
   },
   settings() { return `${title('Settings', true)}<div class="lines">${Object.entries(SET).map(([k, x]) => line(x.icon, x.name, 'set', k, x.now())).join('')}</div>`; }
@@ -258,19 +272,19 @@ const SET = {
   weather: { icon: 'cloud', name: 'Weather check', now: () => D.settings.weather ? (skyNow() ? badOut() || skyNow().temp + '°F' : 'On') : 'Off', html: () => `${check('weather', 'Check the weather', 'Takes outside activities off the wheel when it\'s wet, stormy, very windy, or feels like 95°F or more or 15°F or less.')}<p id="sky" role="status">${skyBox()}</p>${check('snow', 'Snow is okay', 'Keeps outside activities on in light or steady snow. Heavy snow still takes them off.')}<p class="small soft">Your phone asks before sharing your location. Only your general area, rounded to about 7 miles, is sent to Open-Meteo to get the weather. The app doesn't keep it.</p>` },
   goals: { icon: 'star', name: 'Little goals', now: () => D.settings.goals ? 'Showing' : 'Hidden', html: () => check('goals', 'Show little goals in My fun', 'Try something new, get moving 3 times, and do 5 things off screen each week. They start fresh on Sunday, and nothing is lost if you miss one.') },
   favs: { icon: 'heart', name: 'Favorites', now: () => D.settings.favs ? 'More often' : 'Same chance', html: () => check('favs', 'What I love comes up more often', 'Things marked Loved it are twice as likely, and Not for me is half as likely. The slices stay even.') },
-  samples: { icon: 'bulb', name: 'Examples', now: () => hasSamples() ? 'Loaded' : 'Removed', html: () => `<p>Made-up activities and history to try the app with. Edit an example to keep it as your own.</p><div class="row"><button class="btn" data-do="loadsamples">${hasSamples() ? 'Reset the examples' : 'Add examples'}</button>${hasSamples() ? '<button class="btn" data-do="clearsamples">Remove the examples</button>' : ''}</div>` },
+  samples: { icon: 'bulb', name: 'Examples', now: () => hasSamples() ? 'Loaded' : 'Removed', html: () => `<p>Made-up activities and history to try the app with. Edit an example to keep it as your own.</p><div class="row"><button data-safe class="btn" data-do="loadsamples">${hasSamples() ? 'Reset the examples' : 'Add examples'}</button>${hasSamples() ? '<button data-safe class="btn" data-do="clearsamples">Remove the examples</button>' : ''}</div>` },
   tour: { icon: 'play', name: 'Setup and walkthroughs', now: () => '', html: () => `<div class="lines">${line('gear', 'Setup wizard', 'wizard')}${Object.keys(TOURS).map(k => line('play', TOURS[k].name, 'tour', k)).join('')}</div>` },
-  back: { icon: 'phone', name: 'Backup and erase', now: () => '', html: () => `<p>Your activities, photos and history are only on this phone. Save a backup now and then, or to move to a new phone.</p><button class="btn" data-do="backup">Save a backup file</button><div><label for="restore">Restore from a backup file</label><input type="file" id="restore" accept=".json,application/json"></div><h3>Start over</h3><p>Removes every activity, photo, setting and all history from this phone.</p><button class="btn danger" data-do="erase">Erase everything</button>` }
+  back: { icon: 'phone', name: 'Backup and erase', now: () => '', html: () => `<p>Your activities, photos and history are only on this phone. Save a backup now and then, or to move to a new phone.</p><button data-safe class="btn" data-do="backup">Save a backup file</button><div><label for="restore">Restore from a backup file</label><input type="file" id="restore" accept=".json,application/json"></div><h3>Start over</h3><p>Removes every activity, photo, setting and all history from this phone.</p><button data-safe class="btn danger" data-do="erase">Erase everything</button>` }
 };
-const setSheet = k => open(SET[k].name, SET[k].html(), null, 'Done');
+const setSheet = k => { open(SET[k].name, SET[k].html(), null, 'Done'); sheet.dataset.what = 'Settings, ' + SET[k].name; if (k !== 'weather') allSafe(); };
 const moreSheet = () => open('More', `<div class="lines">${line('gear', 'Settings', 'tab', 'settings')}${line('play', 'Walkthrough', 'tour', 'all')}${line('news', 'What\'s new', 'news', '', 'Version ' + VERSION)}${line('share', 'Share this app', 'share')}${installed() ? '' : line('phone', 'Put it on your phone', 'setup')}${line('feedback', 'Feedback and rating', 'feedback')}${Vote.mark(line('feedback', 'Vote on ideas', 'vote'))}${line('apps', 'More of our apps', 'apps')}${line('info', 'About this app', 'credits')}</div>`);
 const TIME_CHIPS = QUICK.map(n => [String(n), n === 60 ? '1 hour' : n + ' min']);
 const TIME_HINT = '<span class="hint">Pick a few to be surprised, or none.</span>';
-const addSheet = (good = '') => open('Add something fun', `${good ? `<p class="good" role="status">${esc(good)}</p>` : ''}<form id="quickform"><div><label for="have">What do you like to do?</label><input id="have" name="have" maxlength="60" autocomplete="off" required></div><fieldset><legend>How long?</legend>${chips('t', TIME_CHIPS)}${TIME_HINT}</fieldset><button class="btn main" type="submit">Add</button></form>
-  <div class="tiles"><button class="btn" data-do="ideas">${icon('bulb')}Pick from ideas</button><button class="btn" data-do="addphoto">${icon('camera')}Add with a photo or reminder</button></div>`);
+const addSheet = (good = '') => open('Add something fun', `${good ? `<p class="good" role="status">${esc(good)}</p>` : ''}<form id="quickform"><div><label for="have">What do you like to do?</label><input id="have" name="have" maxlength="60" autocomplete="off" required></div><fieldset><legend>How long?</legend>${chips('t', TIME_CHIPS)}${TIME_HINT}</fieldset><button data-safe class="btn main" type="submit">Add</button></form>
+  <div class="tiles"><button data-safe class="btn" data-do="ideas">${icon('bulb')}Pick from ideas</button><button data-safe class="btn" data-do="addphoto">${icon('camera')}Add with a photo or reminder</button></div>`);
 function ideasSheet() {
   const has = new Set(D.things.map(f => same(f.name)));
-  open('Pick from ideas', `<form><p>Tap any you like. You can change them later.</p><div>${Object.entries(KINDS).map(([k, v], i) => { const l = IDEAS.filter(x => x[1] === k && !has.has(same(x[0]))); return l.length ? `<details name="ideas" ${i ? '' : 'open'}><summary>${v[0]}</summary><div class="in">${chips('idea', l.map(x => [x[0], x[0]]))}</div></details>` : ''; }).join('')}</div><p class="error" role="alert"></p><button class="btn main big" type="submit">Add these</button></form>`, d => {
+  open('Pick from ideas', `<form><p>Tap any you like. You can change them later.</p><div>${Object.entries(KINDS).map(([k, v], i) => { const l = IDEAS.filter(x => x[1] === k && !has.has(same(x[0]))); return l.length ? `<details name="ideas" ${i ? '' : 'open'}><summary>${v[0]}</summary><div class="in">${chips('idea', l.map(x => [x[0], x[0]]))}</div></details>` : ''; }).join('')}</div><p class="error" role="alert"></p><button data-safe class="btn main big" type="submit">Add these</button></form>`, d => {
     const l = d.getAll('idea'); if (!l.length) throw 'Tap at least one idea first.';
     addIdeas(l); save(); landed = null; close(); draw('h1'); toast(l.length === 1 ? l[0] + ' is on the wheel.' : l.length + ' activities are on the wheel.');
   }, 'Cancel');
@@ -279,28 +293,33 @@ const addIdeas = names => names.forEach(n => { const had = D.things.find(f => sa
 const TIME_F = { 0: 'Any', 10: '10 min', 20: '20 min', 30: '30 min', 60: '1 hour' };
 function filterSheet() {
   const off = skipped().filter(id => byId(id) && !byId(id).paused).length;
-  open('Choose from', `<fieldset><legend>How much time do you have?</legend>${seg('f-time', TIME_F, filter.time)}</fieldset><fieldset><legend>Where?</legend>${seg('f-place', PLACES, filter.place)}</fieldset><fieldset><legend>What kind?</legend><div class="chips">${Object.entries(KIND_F).map(([v, t]) => `<label><input type="radio" name="f-kind" value="${v}" ${v === filter.kind ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div></fieldset>${check('weather', 'Check the weather', 'Takes outside activities off the wheel when it\'s wet, stormy or extreme.')}<p id="sky" class="small" role="status">${skyBox()}</p><p id="fits" role="status">${fitText()}</p>${off ? `<button class="btn" data-do="unskip">Bring back ${off} set to Not today</button>` : ''}`, null, 'Done');
+  open('Choose from', `<fieldset><legend>How much time do you have?</legend>${seg('f-time', TIME_F, filter.time)}</fieldset><fieldset><legend>Where?</legend>${seg('f-place', PLACES, filter.place)}</fieldset><fieldset><legend>What kind?</legend><div class="chips">${Object.entries(KIND_F).map(([v, t]) => `<label><input type="radio" name="f-kind" value="${v}" ${v === filter.kind ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div></fieldset>${check('weather', 'Check the weather', 'Takes outside activities off the wheel when it\'s wet, stormy or extreme.')}<p id="sky" class="small" role="status">${skyBox()}</p><p id="fits" role="status">${fitText()}</p>${off ? `<button data-safe class="btn" data-do="unskip">Bring back ${off} set to Not today</button>` : ''}`, null, 'Done');
 }
 const fitText = () => { const n = wheelThings().length; return `${n} ${n === 1 ? 'activity' : 'activities'} on the wheel`; };
 const menuSheet = f => open(f.name, `<div class="top2">${thumb(f)}<div>${f.sample ? '<p class="soft">An example.</p>' : ''}${f.note ? `<p>${esc(f.note)}</p>` : ''}<p class="soft">${timeText(f)}. ${doneText(f.name)}</p></div></div><div class="lines">${f.paused ? line('spin', 'Bring back to the wheel', 'unpause', f.id) : line('play', 'Do it now', 'begin', f.id)}${line('pen', 'Edit', 'edit', f.id)}${line('camera', f.pic ? 'Change the photo' : 'Add a photo', 'photofor', f.id)}${f.paused ? '' : line('box', 'Put away for now', 'putaway', f.id)}${line('trash', 'Remove', 'remove', f.id)}</div>`);
 function historySheet() {
   const from = period === 'all' ? 0 : Date.now() - period * 864e5, list = D.picks.filter(p => new Date(p.at) >= from).sort((a, b) => a.at < b.at ? 1 : -1);
-  open('Every time, newest first', list.length ? `<ul class="ledger rows">${list.slice(0, 200).map(p => row(null, `<h3>${esc(p.name)}</h3>`, when(p.at) + (p.mins ? ', ' + longText(p.mins) : ''), `<button class="btn" data-do="unpick" data-id="${esc(p.id)}" aria-label="Remove ${esc(p.name)} from ${when(p.at)}">Remove</button>`, '')).join('')}</ul>` : '<p>Nothing in this time.</p>');
+  open('Every time, newest first', list.length ? `<ul class="ledger rows">${list.slice(0, 200).map(p => row(null, `<h3>${esc(p.name)}</h3>`, when(p.at) + (p.mins ? ', ' + longText(p.mins) : ''), `<button data-safe class="btn" data-do="unpick" data-id="${esc(p.id)}" aria-label="Remove ${esc(p.name)} from ${when(p.at)}">Remove</button>`, '')).join('')}</ul>` : '<p>Nothing in this time.</p>');
 }
 
 /* ---------- Adding details: photo, reminder, times ---------- */
 let E = null; // what's being edited, kept while the camera is open
 function edit(f, name = '') { const g = f || { name, times: [], note: '', kind: '', place: '', paused: false }; E = { id: f?.id || '', name: g.name, times: [...g.times], note: g.note, kind: g.kind, place: g.place, paused: g.paused, blob: null, url: f ? PICS.get(f.id) || '' : '', drop: false }; editSheet(); }
 function keepForm() { const f = $('#editform'); if (!f || !E) return; const d = new FormData(f); Object.assign(E, { name: d.get('name'), note: d.get('note'), times: d.getAll('t').map(Number), other: d.get('other'), kind: d.get('kind') || '', place: d.get('place') || '', paused: !!d.get('paused') }); }
+// The form is drawn again after the camera or a photo. This tells Back which words were typed before that, so it still asks before they're lost.
+function stillTyped() {
+  const f = byId(E.id), was = { name: f?.name || '', note: f?.note || '', other: (f?.times || []).filter(n => !QUICK.includes(n)).join(', ') };
+  for (const [k, old] of Object.entries(was)) { const i = $('#' + k, sheet), now = i.value; if (now === old) continue; i.value = old; i.dispatchEvent(new FocusEvent('focusin', { bubbles: true })); i.value = now; i.dispatchEvent(new Event('input', { bubbles: true })); }
+}
 function setPhoto(blob) { if (E.blob) URL.revokeObjectURL(E.url); E.blob = blob; E.url = blob ? URL.createObjectURL(blob) : ''; E.drop = !blob; }
 function editSheet(problem = '') {
   const own = E.times.filter(n => !QUICK.includes(n)), more = E.id || E.kind, file = (id, text) => `<div class="snap"><input class="sr" type="file" id="${id}" accept="image/*"><label class="btn" for="${id}">${text}</label></div>`;
   open(E.id ? 'Edit ' + (byId(E.id)?.name || '') : 'Add something fun', `<form id="editform"><div><label for="name">Name</label><input id="name" name="name" maxlength="60" autocomplete="off" value="${esc(E.name)}" required></div>
-  <fieldset class="photorow"><legend>Photo</legend><div><span class="thumb big">${E.url ? `<img src="${E.url}" alt="Your photo">` : icon('camera')}</span><div><button class="btn" type="button" data-do="camera">Take a photo</button>${file('photofile', 'Choose a photo')}${E.url ? '<button class="link" type="button" data-do="nophoto">Remove photo</button>' : ''}</div></div></fieldset>
+  <fieldset class="photorow"><legend>Photo</legend><div><span class="thumb big">${E.url ? `<img src="${E.url}" alt="Your photo">` : icon('camera')}</span><div><button data-safe class="btn" type="button" data-do="camera">Take a photo</button>${file('photofile', 'Choose a photo')}${E.url ? '<button class="link" type="button" data-do="nophoto">Remove photo</button>' : ''}</div></div></fieldset>
   <fieldset><legend>How long?</legend>${chips('t', TIME_CHIPS, E.times.map(String))}${TIME_HINT}</fieldset>
   <div><label for="note">Reminder</label><textarea id="note" placeholder="Where it is, or who to ask" name="note" maxlength="300" rows="2">${esc(E.note)}</textarea></div>
   <details ${E.paused || own.length || E.other ? 'open' : ''}><summary>More choices</summary><div class="in"><div><label for="other">Other minutes</label><input id="other" name="other" inputmode="numeric" autocomplete="off" maxlength="30" placeholder="Like 25" value="${esc(E.other ?? own.join(', '))}"></div><fieldset><legend>What kind?</legend>${radios('kind', Object.fromEntries(Object.entries(KINDS).map(([k, v]) => [k, v[0]])), more ? E.kind : guessFun(E.name).kind)}</fieldset><fieldset><legend>Where?</legend>${seg('place', PLACES, E.place || (E.name ? guessFun(E.name).place : 'any'))}</fieldset>${E.id ? `<label class="check"><input type="checkbox" name="paused" ${E.paused ? 'checked' : ''}><span>Put away for now<span class="hint">Keeps it off the wheel until you bring it back.</span></span></label>` : ''}</div></details>
-  <p class="error" role="alert">${esc(problem)}</p><button class="btn main big" type="submit">Save</button></form>`, async d => {
+  <p class="error" role="alert">${esc(problem)}</p><button data-safe class="btn main big" type="submit">Save</button></form>`, async d => {
     const name = d.get('name').trim(), er = $('.error', sheet); if (!name) throw 'Type a name.';
     const other = d.get('other').trim(), extra = other ? other.split(/[\s,;]+/).filter(Boolean).map(Number) : []; if (extra.some(n => !Number.isInteger(n) || n < 1 || n > MAX)) throw `Other minutes need to be whole numbers from 1 to ${MAX}, like 25 or 25, 40.`;
     if (D.things.some(f => f.id !== E.id && same(f.name) === same(name))) throw `You already have ${name}. Use a different name.`;
@@ -311,12 +330,13 @@ function editSheet(problem = '') {
     else if (drop && f.pic) { f.pic = false; photos.drop(f.id).catch(() => {}); }
     if (blob) URL.revokeObjectURL(E.url); E = null; landed = null; save(); draw(); close(); toast(name + ' saved.');
   }, 'Cancel');
+  stillTyped();
 }
 let stream = null, camRun = 0;
 function stopCamera() { camRun++; stream?.getTracks().forEach(t => t.stop()); stream = null; }
 async function cameraSheet() {
   stopCamera(); const run = camRun;
-  open('Take a photo', `<div id="cam"><video playsinline muted aria-label="Camera view"></video></div><p id="camsay" role="status">Starting the camera…</p><button class="btn main big" data-foot data-do="shutter" disabled>Take the photo</button><p class="small soft">The photo stays on this phone.</p>`, null, 'Go back');
+  open('Take a photo', `<div id="cam"><video playsinline muted aria-label="Camera view"></video></div><p id="camsay" role="status">Starting the camera…</p><button data-safe class="btn main big" data-foot data-do="shutter" disabled>Take the photo</button><p class="small soft">The photo stays on this phone.</p>`, null, 'Go back');
   onClose = () => editSheet(); // going back never loses what was typed
   try {
     if (!navigator.mediaDevices?.getUserMedia) throw { name: 'None' };
@@ -345,7 +365,7 @@ function choose() {
   return { f, around };
 }
 function askMotion() {
-  open('Want to see the wheel spin?', '<p>Your phone is set to show less motion, which Battery Saver can also do. You decide for this app, and you can change it in Settings.</p><button class="btn main big" data-do="motion" data-id="full">Yes, spin it</button><button class="btn big" data-do="motion" data-id="gentle">Yes, but gently</button><button class="btn big" data-do="motion" data-id="off">No, just show the answer</button>', null, 'Go back');
+  open('Want to see the wheel spin?', '<p>Your phone is set to show less motion, which Battery Saver can also do. You decide for this app, and you can change it in Settings.</p><button data-safe class="btn main big" data-do="motion" data-id="full">Yes, spin it</button><button data-safe class="btn big" data-do="motion" data-id="gentle">Yes, but gently</button><button data-safe class="btn big" data-do="motion" data-id="off">No, just show the answer</button>', null, 'Go back');
 }
 function spin() {
   if (spinning) return;
@@ -365,7 +385,7 @@ function spin() {
   if (how === 'off') { reveal(); return ding(); }
   angle = angle % 360; draw();
   // The big button stays put but does nothing, so a double tap can't skip the spin.
-  app.querySelector('.hero').innerHTML = `${title('Spinning…')}${wheel()}<button class="btn main big" disabled>Here it goes…</button><p><button class="link" data-do="skipspin">Skip to the answer</button></p>`;
+  app.querySelector('.hero').innerHTML = `${title('Spinning…')}${wheel()}<button data-safe class="btn main big" disabled>Here it goes…</button><p><button class="link" data-do="skipspin">Skip to the answer</button></p>`;
   app.querySelector('.hero').classList.add('going', how); app.querySelector('h1').focus({ preventScroll: true }); scrollTo(0, 0); say('Spinning');
   spin.reveal = () => { ding(); reveal(); };
   const turns = how === 'gentle' ? 1 : 7, time = how === 'gentle' ? 3500 : 4600, end = target + 360 * turns;
@@ -406,7 +426,7 @@ const left = () => RUN.total ? Math.max(0, RUN.left ?? Math.ceil((RUN.end - Date
 const keepRun = () => store.set('run', RUN);
 function beginSheet(f, m = mins) {
   if (RUN) return doingSheet();
-  open(f.name + '?', `<form><p style="font-size:1.15rem"><b>${doneText(f.name)}</b></p><div><label for="m">How many minutes? <span class="hint">0 means no countdown.</span></label><div class="stepper"><button class="btn" type="button" data-do="less" data-id="m" aria-label="Less time">−</button><input id="m" name="m" inputmode="numeric" autocomplete="off" maxlength="3" value="${m}"><button class="btn" type="button" data-do="moretime" data-id="m" aria-label="More time">+</button></div></div><p class="error" role="alert"></p><button class="btn main big" type="submit">Start</button></form>`, d => {
+  open(f.name + '?', `<form><p style="font-size:1.15rem"><b>${doneText(f.name)}</b></p><div><label for="m">How many minutes? <span class="hint">0 means no countdown.</span></label><div class="stepper"><button data-safe class="btn" type="button" data-do="less" data-id="m" aria-label="Less time">−</button><input id="m" name="m" inputmode="numeric" autocomplete="off" maxlength="3" value="${m}"><button data-safe class="btn" type="button" data-do="moretime" data-id="m" aria-label="More time">+</button></div></div><p class="error" role="alert"></p><button data-safe class="btn main big" type="submit">Start</button></form>`, d => {
     const n = d.get('m').trim() === '' ? 0 : +d.get('m'); if (!Number.isInteger(n) || n < 0 || n > MAX) throw `Use a whole number from 0 to ${MAX}.`;
     startIt(f, n);
   }, 'Go back');
@@ -441,7 +461,7 @@ function planSheet() {
   if (RUN) return doingSheet();
   let at = Date.now(); const clock = t => new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }), sum = total(draft);
   open('Plan my hour', `<fieldset><legend>How much time do you have?</legend>${seg('plan-for', { 30: '30 min', 60: '1 hour', 90: '1½ hours', 120: '2 hours' }, planFor)}</fieldset>
-  ${draft.length ? `<ol class="ledger rows plan">${draft.map((x, i) => { const f = byId(x.id), li = row(f, `<h3>${esc(x.name)}</h3>`, `${clock(at)}, ${minText(x.mins)}`, `<button class="btn" data-do="planswap" data-id="${i}" aria-label="Swap ${esc(x.name)}">Swap</button>`, ''); at += x.mins * 6e4; return li; }).join('')}</ol><p id="plansum">${draft.length} ${draft.length === 1 ? 'activity' : 'activities'}, ${longText(sum)}. ${sum < planFor ? `That leaves ${longText(planFor - sum)} free.` : ''}</p><button class="btn" data-do="plannew">Make a new plan</button><button class="btn main big" data-foot data-do="planstart">Start</button>`
+  ${draft.length ? `<ol class="ledger rows plan">${draft.map((x, i) => { const f = byId(x.id), li = row(f, `<h3>${esc(x.name)}</h3>`, `${clock(at)}, ${minText(x.mins)}`, `<button data-safe class="btn" data-do="planswap" data-id="${i}" aria-label="Swap ${esc(x.name)}">Swap</button>`, ''); at += x.mins * 6e4; return li; }).join('')}</ol><p id="plansum">${draft.length} ${draft.length === 1 ? 'activity' : 'activities'}, ${longText(sum)}. ${sum < planFor ? `That leaves ${longText(planFor - sum)} free.` : ''}</p><button data-safe class="btn" data-do="plannew">Make a new plan</button><button data-safe class="btn main big" data-foot data-do="planstart">Start</button>`
     : `<p class="empty">Nothing fits. Add activities with times, or check what the wheel is set to choose from.</p>`}`);
 }
 function swapStep(list, i, room) { // a different activity that fits in the same time
@@ -457,14 +477,14 @@ function nextUp() {
     open('Huzzah! You did the whole plan', `<div class="party" aria-hidden="true"></div><p>${p.done.length} ${p.done.length === 1 ? 'activity' : 'activities'}${total(p.done) ? ', ' + longText(total(p.done)) + ' in all' : ''}:</p>${helpList(p.done.map(x => esc(x.name) + (x.mins ? ', ' + minText(x.mins) : '')))}`, null, 'Done'); confetti(); fanfare(); return;
   }
   const x = PLAN.steps[PLAN.i], f = byId(x.id), rest = PLAN.steps.slice(PLAN.i + 1);
-  open(`${PLAN.i ? 'Next up' : 'First up'}: ${x.name}`, `<p class="soft">${PLAN.i + 1} of ${PLAN.steps.length}, for ${minText(x.mins)}</p><div class="top2"><span class="thumb big">${PICS.has(f.id) ? `<img src="${PICS.get(f.id)}" alt="Your photo of ${esc(f.name)}">` : icon(KINDS[f.kind][1])}</span><p>${esc(f.note)}</p></div>${rest.length ? `<p class="small soft">Then ${esc(orList(rest.map(r => r.name)).replace(/ or (?=[^,]*$)/, ' and '))}.</p>` : ''}<div class="pair"><button class="btn" data-do="stepswap">Swap it</button><button class="btn" data-do="stepskip">Skip it</button></div><button class="link" data-do="planend">End the plan</button><button class="btn main big" data-foot data-do="stepgo">Start</button>`, null, 'Not yet');
+  open(`${PLAN.i ? 'Next up' : 'First up'}: ${x.name}`, `<p class="soft">${PLAN.i + 1} of ${PLAN.steps.length}, for ${minText(x.mins)}</p><div class="top2"><span class="thumb big">${PICS.has(f.id) ? `<img src="${PICS.get(f.id)}" alt="Your photo of ${esc(f.name)}">` : icon(KINDS[f.kind][1])}</span><p>${esc(f.note)}</p></div>${rest.length ? `<p class="small soft">Then ${esc(orList(rest.map(r => r.name)).replace(/ or (?=[^,]*$)/, ' and '))}.</p>` : ''}<div class="pair"><button data-safe class="btn" data-do="stepswap">Swap it</button><button data-safe class="btn" data-do="stepskip">Skip it</button></div><button class="link" data-do="planend">End the plan</button><button data-safe class="btn main big" data-foot data-do="stepgo">Start</button>`, null, 'Not yet');
 }
 function doingSheet() {
   const f = byId(RUN.thing), pic = PICS.get(RUN.thing), n = left(), over = RUN.total && !n;
   open(over ? 'Time\'s up!' : RUN.name, `<div id="doing">${over ? '<div class="party" aria-hidden="true"></div>' : ''}${RUN.total ? `<div class="ring"><svg viewBox="0 0 200 200" aria-hidden="true"><circle r="88" cx="100" cy="100" class="track"/><circle r="88" cx="100" cy="100" class="go" pathLength="1000" id="arc"/></svg><div><b id="tbig"></b><span id="tnote"></span></div></div>` : `<div class="ring"><div><b class="free">Have fun</b><span>Started at ${new Date(RUN.began).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}. Take as long as you like.</span></div></div>`}
   ${over ? `<p class="center">Nice job with ${esc(RUN.name)}.</p>` : pic || f?.note ? `<div class="top2">${pic ? `<span class="thumb big"><img src="${pic}" alt="Your photo of ${esc(RUN.name)}"></span>` : ''}<p>${esc(f?.note || '')}</p></div>` : ''}
   ${RUN.plan && PLAN ? `<p class="soft center">${PLAN.i + 1} of ${PLAN.steps.length} in your plan. ${PLAN.steps[PLAN.i + 1] ? 'Next: ' + esc(PLAN.steps[PLAN.i + 1].name) + '.' : 'This is the last one.'}</p>` : ''}
-  ${RUN.total ? `<div class="pair">${over ? '' : `<button class="btn" data-do="pause">${RUN.left === null ? 'Pause' : 'Keep going'}</button>`}<button class="btn" data-do="plusfive">5 more minutes</button></div>` : ''}${over ? '' : '<button class="link" data-do="nevermind">Never mind, don\'t count it</button>'}</div><button class="btn main big" data-foot data-do="finish">I'm done</button>`, null, 'Hide', 'tall');
+  ${RUN.total ? `<div class="pair">${over ? '' : `<button data-safe class="btn" data-do="pause">${RUN.left === null ? 'Pause' : 'Keep going'}</button>`}<button data-safe class="btn" data-do="plusfive">5 more minutes</button></div>` : ''}${over ? '' : '<button class="link" data-do="nevermind">Never mind, don\'t count it</button>'}</div><button data-safe class="btn main big" data-foot data-do="finish">I'm done</button>`, null, 'Hide', 'tall');
   if (over) confetti(); tick();
 }
 function confetti() { const p = $('.party', sheet); if (!p || motionNow() === 'off') return; for (let i = 0; i < 36; i++) { const d = document.createElement('i'); d.style.left = Math.random() * 100 + '%'; d.style.animationDelay = Math.random() * .7 + 's'; d.style.background = LOOKS[D.settings.look][1][i % LOOKS[D.settings.look][1].length]; p.append(d); } }
@@ -473,9 +493,9 @@ function stayAwake() { if (RUN?.total && RUN.left === null && !RUN.rung && !awak
 const sleep = () => { awake?.release().catch(() => {}); awake = null; };
 let warned = null;
 function tick() {
-  const bar = $('#timer'); if (!RUN) { clearInterval(beat); bar.innerHTML = PLAN?.steps[PLAN.i] ? `<span>Next in your plan: <b>${esc(PLAN.steps[PLAN.i].name)}</b></span><button class="btn" data-do="plan">Open</button>` : ''; bar.dataset.for = ''; return; }
+  const bar = $('#timer'); if (!RUN) { clearInterval(beat); bar.innerHTML = PLAN?.steps[PLAN.i] ? `<span>Next in your plan: <b>${esc(PLAN.steps[PLAN.i].name)}</b></span><button data-safe class="btn" data-do="plan">Open</button>` : ''; bar.dataset.for = ''; return; }
   const n = left(), text = !RUN.total ? 'going now' : !n ? 'time\'s up!' : mmss(n) + (RUN.left === null ? ' left' : ' left, paused');
-  if (bar.dataset.for !== RUN.pick) { bar.dataset.for = RUN.pick; bar.innerHTML = '<span><b></b>: <span id="tleft"></span></span><button class="btn" data-do="doing">Open</button>'; }
+  if (bar.dataset.for !== RUN.pick) { bar.dataset.for = RUN.pick; bar.innerHTML = '<span><b></b>: <span id="tleft"></span></span><button data-safe class="btn" data-do="doing">Open</button>'; }
   $('b', bar).textContent = RUN.name; if ($('#tleft').textContent !== text) $('#tleft').textContent = text;
   if ($('#tbig')) { $('#tbig').textContent = mmss(n); $('#tnote').textContent = !n ? '' : RUN.left === null ? 'left' : 'paused'; $('#arc').style.strokeDashoffset = 1000 * (1 - n / RUN.total); }
   if (!RUN.total || RUN.left !== null) return;
@@ -491,16 +511,21 @@ function finish(quiet) {
   if (r.plan && PLAN) { PLAN.done.push({ name: r.name, mins: p?.mins || 0 }); PLAN.i++; keepPlan(); }
   dropRun(true); save(); draw(); if (quiet || !p) return;
   const yay = spent >= 60 ? cheers(p) : [];
-  open(yay.length ? 'Huzzah!' : 'Nice!', `${yay.length ? '<div class="party" aria-hidden="true"></div>' : ''}<p><b>${esc(r.name)}</b>${p.mins ? `: ${minText(p.mins)}.` : '.'} That's ${times(picksOf(r.name).length)} so far.</p>${yay.length ? `<ul class="yay">${yay.map(t => `<li>${icon('star')}<span>${t}</span></li>`).join('')}</ul>` : ''}<p>How was it?</p><div class="faces">${[[3, 'M8 14q4 5 8 0'], [2, 'M8.5 15.500h7'], [1, 'M8 16.500q4-4 8 0']].map(([v, m]) => `<button class="btn" data-do="like" data-id="${v}" data-pick="${p.id}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500a9.5 9.5 0 1 0 0 19a9.5 9.5 0 1 0 0-19M9 9.500v.6M15 9.500v.6${m}"/></svg>${LIKES[v]}</button>`).join('')}</div>`, null, 'Skip');
+  open(yay.length ? 'Huzzah!' : 'Nice!', `${yay.length ? '<div class="party" aria-hidden="true"></div>' : ''}<p><b>${esc(r.name)}</b>${p.mins ? `: ${minText(p.mins)}.` : '.'} That's ${times(picksOf(r.name).length)} so far.</p>${yay.length ? `<ul class="yay">${yay.map(t => `<li>${icon('star')}<span>${t}</span></li>`).join('')}</ul>` : ''}<p>How was it?</p><div class="faces">${[[3, 'M8 14q4 5 8 0'], [2, 'M8.5 15.500h7'], [1, 'M8 16.500q4-4 8 0']].map(([v, m]) => `<button data-safe class="btn" data-do="like" data-id="${v}" data-pick="${p.id}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500a9.5 9.5 0 1 0 0 19a9.5 9.5 0 1 0 0-19M9 9.500v.6M15 9.500v.6${m}"/></svg>${LIKES[v]}</button>`).join('')}</div>`, null, 'Skip');
   if (yay.length) { confetti(); fanfare(); say('Huzzah! ' + yay.join(' ')); }
   if (r.plan && PLAN) onClose = nextUp;
 }
 
 /* ---------- Sheets ---------- */
+// A picture for feedback covers every word and photo, except parts marked data-safe. Mark only words the app wrote itself, never anything people type.
+// SAFE: pop-ups with nothing personal in them. PLAIN: only the title is safe to show.
+const SAFE = new Set(['More', 'Choose from', 'Want to see the wheel spin?', 'Help', 'What\'s new', 'About this app', 'Put it on your phone', 'Share this app', 'Restore this backup?', 'Remove the examples?', 'Erase everything?', 'Pick from ideas']);
+const PLAIN = new Set(['Plan my hour', 'Vote on ideas', 'Add something fun', 'Every time, newest first', 'Take a photo', 'Huzzah! You did the whole plan']);
+const allSafe = () => sheet.setAttribute('data-safe', '');
 let submit = null, onClose = null;
 function open(t, html, onSubmit, closeText = 'Close', size = '') {
-  hush(); onClose = null; sheet.className = size;
-  sheet.innerHTML = `<div class="shead"><h2 id="sheet-title" tabindex="-1">${esc(t)}</h2>${speakBtn()}</div>${html}<div class="foot">${closeText ? `<button class="btn" type="button" data-do="close">${closeText}</button>` : ''}</div>`;
+  hush(); onClose = null; sheet.className = size; sheet.toggleAttribute('data-safe', SAFE.has(t)); sheet.dataset.what = SAFE.has(t) || PLAIN.has(t) ? t : 'One activity';
+  sheet.innerHTML = `<div class="shead"><h2 id="sheet-title" tabindex="-1" ${PLAIN.has(t) ? 'data-safe' : ''}>${esc(t)}</h2>${speakBtn()}${talkBtn()}</div>${html}<div class="foot" data-safe>${closeText ? `<button data-safe class="btn" type="button" data-do="close">${closeText}</button>` : ''}</div>`;
   const form = sheet.querySelector('form'), main = form?.querySelector('.btn.big[type=submit]') || sheet.querySelector(':scope > .btn[data-foot]');
   if (main) { if (form?.contains(main)) { form.id ||= 'sheetform'; main.setAttribute('form', form.id); } main.classList.remove('big'); sheet.querySelector('.foot').append(main); }
   submit = onSubmit || null;
@@ -512,10 +537,11 @@ Vote.host({ open: (t, html) => open(t, html), toast });
 let lastTap = null;
 sheet.addEventListener('close', () => { if (sheet.open) return; /* already showing the next thing */ hush(); stopCamera(); sheet.innerHTML = ''; submit = null; const f = onClose; onClose = null; f?.();
   if (lastTap && !tour.open && !sheet.open) (app.querySelector(lastTap) || app.querySelector('h1'))?.focus({ preventScroll: true }); });
-const ask = (t, text, yes, go, cls = 'main', no = 'Go back') => open(t.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'), `<form><p>${text}</p><button class="btn ${cls} big" type="submit">${yes}</button></form>`, () => { close(); go(); }, no);
+const ask = (t, text, yes, go, cls = 'main', no = 'Go back') => open(t.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'), `<form><p>${text}</p><button data-safe class="btn ${cls} big" type="submit">${yes}</button></form>`, () => { close(); go(); }, no);
 
 /* ---------- Read aloud, with the phone's own voices ---------- */
 const voice = window.speechSynthesis; let reading = 0;
+const talkBtn = () => `<button class="speak" type="button" data-do="feedback" aria-label="Feedback">${icon('feedback')}</button>`;
 const speakBtn = () => voice ? `<button class="speak" type="button" data-do="aloud" aria-label="Read this aloud">${icon('aloud')}</button>` : '';
 function hush() { reading++; try { voice?.cancel(); } catch { /* nothing to stop */ } document.querySelectorAll('.now-reading').forEach(x => x.classList.remove('now-reading')); const b = $('.speak.on'); if (b) { b.classList.remove('on'); b.innerHTML = icon('aloud'); b.setAttribute('aria-label', 'Read this aloud'); } }
 function aloud(b) {
@@ -543,13 +569,14 @@ function wizard(n = 0) {
     ['Countdown', `<p>When an activity has a time, a big countdown shows how much is left.</p><label class="check"><input type="checkbox" name="warn" ${s.warn ? 'checked' : ''}><span>Give me a heads-up<span class="hint">A soft ding with 5 minutes and 1 minute left, so stopping isn't a surprise.</span></span></label>`, 'Next'],
     ['Pick your colors', `<p>Tap one to see it. You can change it any time in Settings.</p>${themePick('set-')}`, 'Next'],
     ['Make it comfortable', `${textPick('set-')}<fieldset><legend>Wheel motion</legend>${radios('motion', MOTION, s.motion)}</fieldset><label class="check"><input type="checkbox" name="sound" ${s.sound ? 'checked' : ''}><span>Play sounds when the wheel spins</span></label>`, 'Finish']][n];
-  open(P[0], `${bar}<form>${P[1]}<button class="btn main big" type="submit">${P[2]}</button></form>`, d => {
+  open(P[0], `${bar}<form>${P[1]}<button data-safe class="btn main big" type="submit">${P[2]}</button></form>`, d => {
     if (n === 1) addIdeas(d.getAll('idea'));
     if (n === 2) s.warn = !!d.get('warn');
     if (n === 4) { s.motion = d.get('motion'); s.sound = !!d.get('sound'); }
     save(); if (n < end) return wizard(n + 1);
     close();
   }, n ? 'Finish later' : 'Skip setup');
+  allSafe(); sheet.dataset.what = 'Setup';
   onClose = () => { D.seen.wizard = true; save(); tab = 'spin'; draw('h1'); maybeTour(); };
 }
 
@@ -588,7 +615,7 @@ function showTour() {
   const el = app.querySelector(s[0]) || app.querySelector('h1'); el.classList.add('spot');
   scrollTo(0, el.closest('nav, header') ? 0 : Math.max(0, el.getBoundingClientRect().top + scrollY - 90));
   tour.className = el.getBoundingClientRect().top > innerHeight * .45 ? 'up' : ''; // never cover what it's pointing at
-  tour.innerHTML = `<p class="soft small">${T.i + 1} of ${list.length}</p><progress max="${list.length}" value="${T.i + 1}" aria-hidden="true"></progress><h2 id="tour-title" tabindex="-1">${s[1]}</h2><p id="tour-text">${s[2]}</p><div class="row"><button class="btn main" data-do="tournext">${T.i === list.length - 1 ? 'Got it' : 'Next'}</button>${T.i ? '<button class="btn" data-do="tourback">Back</button>' : ''}${T.i < list.length - 1 ? '<button class="btn" data-do="tourend">Skip</button>' : ''}${speakBtn()}</div>`;
+  tour.innerHTML = `<p class="soft small">${T.i + 1} of ${list.length}</p><progress max="${list.length}" value="${T.i + 1}" aria-hidden="true"></progress><h2 id="tour-title" tabindex="-1">${s[1]}</h2><p id="tour-text">${s[2]}</p><div class="row"><button data-safe class="btn main" data-do="tournext">${T.i === list.length - 1 ? 'Got it' : 'Next'}</button>${T.i ? '<button data-safe class="btn" data-do="tourback">Back</button>' : ''}${T.i < list.length - 1 ? '<button data-safe class="btn" data-do="tourend">Skip</button>' : ''}${speakBtn()}${talkBtn()}</div>`;
   if (!tour.open) tour.showModal(); $('#tour-title').focus(); T.last = T.i === list.length - 1;
 }
 tour.addEventListener('close', () => { hush(); const whole = T?.k === 'all'; if (T) { D.seen[T.k] = true; save(); T = null; } document.querySelectorAll('.spot').forEach(e => e.classList.remove('spot')); if (whole) tourTab('spin'); scrollTo(0, 0); app.querySelector('h1')?.focus({ preventScroll: true });
@@ -602,15 +629,17 @@ const HELP = {
   time: ['Countdown', ['Tap <b>Start</b> and a big countdown shows how much time is left.', '<b>Hide</b> closes it, but it keeps counting at the top of the screen.', 'You get a soft ding with 5 minutes and 1 minute left. You can turn that off in Settings, under Countdown.', 'Tap <b>5 more minutes</b> or <b>Pause</b> any time.', 'Keep the app open so it can ring. If the phone is locked or the app is closed, it can\'t make a sound, but it still knows when time is up.', '<b>I\'m done</b> asks how it was. You can skip that.', 'Started something by mistake? <b>Never mind</b> takes it back out of your count.']],
   things: ['Activities', ['Tap <b>Add</b> to type something, or <b>Pick from ideas</b> for a list to tap.', 'Pick one time, a few times, or none. For something else, like 25 minutes, open <b>Edit</b>.', 'Behind the <b>three dots</b>, add a photo of a toy or a place. It shows when the wheel lands on it.', 'A <b>reminder</b> can say where something is, who to ask, or how to start.', '<b>Put away for now</b> keeps something off the wheel, like a toy that needs batteries.', 'Search finds words in names and reminders.']],
   fun: ['My fun', ['Everything you start counts as one time.', 'Longer bars are things you do more. The time under the count is how long you\'ve spent.', 'You get a <b>Huzzah</b> when you try something new, do something you haven\'t done in two weeks, get moving, or take a break from screens.', '<b>Little goals</b> are for the week: try something new, get moving 3 times, and do 5 things off screen. They start fresh on Sunday, and nothing is lost if you miss one. You can hide them in Settings.', 'Getting moving counts exercise, plus playing or yard work outside.', '<b>See every time</b> lets you remove one.', 'To make what you love come up more often, open Settings, then <b>Favorites</b>.']],
-  settings: ['Settings', ['Tap a setting to open it. The words beside it show how it\'s set now.', '<b>Colors</b> has six themes, light and dark, and high contrast. <b>Text</b> has four sizes and three kinds of lettering.', 'The <b>letter A with sound waves</b> reads a screen aloud in your phone\'s own voice. Tap it again to stop.', '<b>Setup and walkthroughs</b> runs the setup wizard or any walkthrough again.', '<b>Backup and erase</b> saves everything, photos included, to a file. Clearing your browser\'s data erases what isn\'t backed up.']],
+  settings: ['Settings', ['Tap a setting to open it. The words beside it show how it\'s set now.', '<b>Colors</b> has six themes, light and dark, and high contrast. <b>System</b> follows your phone. <b>Text</b> has four sizes and three kinds of lettering.', 'The <b>letter A with sound waves</b> reads a screen aloud in your phone\'s own voice. Tap it again to stop.', '<b>Setup and walkthroughs</b> runs the setup wizard or any walkthrough again.', '<b>Backup and erase</b> saves everything, photos included, to a file. Clearing your browser\'s data erases what isn\'t backed up.']],
   vote: Vote.topic('Open <b>More</b>, then <b>Vote on ideas</b>.'),
-  privacy: ['Privacy', ['Your activities, photos and history stay on this phone. There are no accounts, ads or tracking.', 'If you turn on the weather check, your general area, rounded to about 7 miles, is sent to Open-Meteo to get the weather. The app doesn\'t keep it.', 'If you send feedback, it includes your stars, your comment, the app\'s version and a random number that stays the same for this app on this phone. It doesn\'t include your name or email.', Vote.privacy]],
+  back: ['The Back button', ['Your phone\'s <b>Back</b> button closes what\'s open, or goes back one screen. If you typed something, it asks first. On the Spin screen, press it twice to leave.']],
+  feedback: ['Feedback', ['Tap the <b>speech bubble</b> on any screen or pop-up. It opens on top, so you don\'t lose your place.', 'It can say which screen you were on, and include a picture of it. Tap the picture to see all of it first. Words and photos are covered, and it goes only if you tick its box.']],
+  privacy: ['Privacy', ['Your activities, photos and history stay on this phone. There are no accounts, ads or tracking.', 'If you turn on the weather check, your general area, rounded to about 7 miles, is sent to Open-Meteo to get the weather. The app doesn\'t keep it.', 'If you send feedback, it includes your stars, your comment, the app\'s version and a random number that stays the same for this app on this phone. It also says which screen you were on and your colors, text and sound settings, unless you untick that. A picture of the screen goes only if you tick its box, with words and photos covered. Feedback doesn\'t include your name or email.', Vote.privacy]],
   updates: ['Installing and updates', ['Open <b>More</b>, then <b>Put it on your phone</b>. It then works without a signal.', 'When there\'s an update, a message shows your version, the new one and the main change. It installs when you tap <b>Update now</b>, and your activities stay as they are.']]
 };
 function helpSheet() {
   const first = HELP[tab] ? tab : 'spin', topics = [first, ...Object.keys(HELP).filter(x => x !== first)];
-  const list = topics.map((x, i) => `<details name="help"><summary>${HELP[x][0]}${i ? '' : ' (this screen)'}</summary><div class="in">${helpList(HELP[x][1])}${TOURS[x] ? `<button class="btn" data-do="tour" data-id="${x}">Walk me through it</button>` : ''}</div></details>`).join('');
-  open('Help', `<p class="soft">Version ${VERSION}</p><button class="btn main big" data-do="tour" data-id="all">Show me the walkthrough</button><label class="sr" for="hs">Search Help</label><input id="hs" type="search" autocomplete="off" placeholder="Search Help"><div id="hl">${list}</div><div class="menu" id="hm"><button class="btn" data-do="news">What's new</button><button class="btn" data-do="setup">Put it on your phone</button><button class="btn" data-do="feedback">Feedback</button><button class="btn" data-do="credits">About this app</button></div>`);
+  const list = topics.map((x, i) => `<details name="help"><summary>${HELP[x][0]}${i ? '' : ' (this screen)'}</summary><div class="in">${helpList(HELP[x][1])}${TOURS[x] ? `<button data-safe class="btn" data-do="tour" data-id="${x}">Walk me through it</button>` : ''}</div></details>`).join('');
+  open('Help', `<p class="soft">Version ${VERSION}</p><button data-safe class="btn main big" data-do="tour" data-id="all">Show me the walkthrough</button><label class="sr" for="hs">Search Help</label><input id="hs" type="search" autocomplete="off" placeholder="Search Help"><div id="hl">${list}</div><div class="menu" id="hm"><button data-safe class="btn" data-do="news">What's new</button><button data-safe class="btn" data-do="setup">Put it on your phone</button><button data-safe class="btn" data-do="feedback">Feedback</button><button data-safe class="btn" data-do="credits">About this app</button></div>`);
   const plain = t => t.replace(/<[^>]+>/g, '').toLowerCase();
   $('#hs').oninput = e => {
     const q = same(e.target.value); $('#hm').hidden = !!q; if (!q) { $('#hl').innerHTML = list; return; }
@@ -625,26 +654,50 @@ const creditsSheet = () => open('About this app', `<p style="font-size:1.15rem">
 /* ---------- Feedback and ratings: kept on the phone until they have been received ---------- */
 const phoneId = () => { let p = store.get('phone'); if (!p) store.set('phone', p = newId()); return p; };
 const WORDS5 = ['', 'Not good', 'Could be better', 'It’s okay', 'Good', 'Love it'];
-function feedbackSheet() {
-  const had = store.get('stars') || 0, waiting = (store.get('outbox') || []).length;
-  open('Feedback', `<form><fieldset class="stars"><legend>How do you like it?</legend>${[1, 2, 3, 4, 5].map(n => `<label><input type="radio" name="stars" value="${n}" ${n === had ? 'checked' : ''}><span class="sr">${n} ${n === 1 ? 'star' : 'stars'}: ${WORDS5[n]}</span>${icon('star')}</label>`).join('')}<output>${had ? WORDS5[had] : 'Tap a star'}</output></fieldset>
-    <fieldset><legend>What would you like to tell us?</legend>${seg('kind', { Idea: 'Idea', Problem: 'Problem', Question: 'Question', Comment: 'Comment' }, 'Idea')}</fieldset>
-    <label>Comment <span class="soft">(optional)</span><textarea name="comment" rows="4" maxlength="1000"></textarea></label>
-    <p class="error" role="alert"></p><p class="soft small">Sends your stars, comment, the app’s version and a random number for this phone. No name or email.${waiting ? ` ${waiting} waiting to be sent.` : ''}</p><button class="btn main big" type="submit">Send</button></form>`, async (d, f) => {
-    const stars = +d.get('stars') || 0, comment = d.get('comment').trim();
-    if (!comment && (!stars || stars === had)) throw stars ? 'Change your stars or add a comment.' : 'Tap a star or write a comment.';
-    const box = store.get('outbox') || []; box.push({ app: APP.id, id: newId(), phone: phoneId(), version: APP.version, stars: stars === had ? 0 : stars, kind: comment ? d.get('kind') : 'Rating', comment, admin: false });
-    if (!store.set('outbox', box.slice(-20))) throw 'This phone wouldn’t save it. Check that private browsing is off.';
-    if (stars) store.set('stars', stars);
-    Working.show('Sending…'); const left = await sendBox(); close(); Working.done(left ? 'Saved. It will be sent later, by itself.' : 'Sent. Thank you!');
-  }, 'Cancel');
-  const f = $('form', sheet); f.addEventListener('input', e => { if (e.target.name === 'stars') $('output', f).textContent = WORDS5[e.target.value]; });
+// It has a window of its own, on top of everything, so nothing half typed underneath is lost.
+const feed = $('#kfeed'), LEFT_OUT = '#update, #toast, #say, #kfeed, #leave, #backnote, .working, .sr';
+let about = '', shot = ''; // from the screen Feedback was opened on, and kept for Send another
+// Words about the app, never about the person: no names and nothing people typed.
+function whereText() {
+  const s = D.settings, at = tour.open ? 'Walkthrough' : sheet.open ? sheet.dataset.what : tab === 'spin' && landed ? 'The answer' : { things: 'Activities', fun: 'My fun', settings: 'Settings' }[tab] || 'Spin';
+  return `Screen: ${at}. Theme: ${LOOKS[s.look][0]}, ${{ phone: 'System', light: 'Light', dark: 'Dark' }[s.mode]}${s.contrast ? ', high contrast' : ''}. Text: ${TEXTS[s.text]}, ${{ plain: 'Standard', atkinson: 'Atkinson', lexend: 'Lexend' }[s.font]}. Wheel motion: ${MOTION[s.motion]}. Sound ${s.sound ? 'on' : 'off'}.`;
 }
+function fillFeed(html, closeText, extra = '') {
+  feed.innerHTML = `<div class="shead"><h2 id="kfeed-title" tabindex="-1">Feedback</h2>${speakBtn()}</div>${html}<div class="foot"><button class="btn" type="button" data-do="feedclose">${closeText}</button>${extra}</div>`;
+  if (!feed.open) feed.showModal(); feed.scrollTop = 0; $('#kfeed-title').focus({ preventScroll: true });
+}
+function feedbackSheet() {
+  if (Working.on) return; hush();
+  if (!feed.open) { about = whereText(); shot = Snapshot.take(LEFT_OUT) ? Snapshot.data() : ''; }
+  const had = store.get('stars') || 0, waiting = (store.get('outbox') || []).length;
+  fillFeed(`<form id="fb"><fieldset class="stars"><legend>How do you like it?</legend>${[1, 2, 3, 4, 5].map(n => `<label><input type="radio" name="stars" value="${n}" ${n === had ? 'checked' : ''}><span class="sr">${n} ${n === 1 ? 'star' : 'stars'}: ${WORDS5[n]}</span>${icon('star')}</label>`).join('')}<output>${had ? WORDS5[had] : 'Tap a star'}</output></fieldset>
+    <fieldset><legend>What would you like to tell us?</legend>${seg('kind', { Idea: 'Idea', Problem: 'Problem', Question: 'Question', Comment: 'Comment' }, 'Idea')}</fieldset>
+    <label>Comment <span class="soft">(optional)</span><textarea name="comment" rows="3" maxlength="1000"></textarea></label>
+    <label class="check"><input type="checkbox" name="about" checked><span>Include where I was in the app<span class="hint">${esc(about)}</span></span></label>
+    ${shot ? `<div class="snapped"><label class="check"><input type="checkbox" name="picture"><span>Add this picture of the screen<span class="hint">Tap the picture to see all of it. Words and photos are covered.</span></span></label><button class="peek" type="button" aria-label="Show the whole picture" aria-expanded="false"><img src="${shot}" alt="The screen you were on"></button></div><p class="soft small">Add the picture only if it helps show what you’re telling us about.</p>` : ''}
+    <p class="error" role="alert"></p><p class="soft small">Sends your stars, comment, the app’s version and a random number for this phone. No name or email.${waiting ? ` ${waiting} waiting to be sent.` : ''}</p></form>`, 'Cancel', '<button class="btn main" type="submit" form="fb">Send</button>');
+  const peek = $('.peek', feed); peek?.addEventListener('click', () => { const big = peek.classList.toggle('big'); feed.scrollTop = 0; peek.setAttribute('aria-expanded', big); peek.setAttribute('aria-label', big ? 'Make the picture small again' : 'Show the whole picture'); });
+}
+feed.addEventListener('close', () => { if (!feed.open) { hush(); feed.innerHTML = ''; } });
+feed.addEventListener('input', e => { if (e.target.name === 'stars') $('output', feed).textContent = WORDS5[e.target.value]; });
+feed.addEventListener('submit', async e => {
+  e.preventDefault(); e.stopPropagation(); // the listener for the other forms isn't for this one
+  const d = new FormData(e.target), tell = t => { const p = $('.error', feed); p.textContent = t; p.scrollIntoView({ block: 'nearest' }); }, had = store.get('stars') || 0, stars = +d.get('stars') || 0, comment = d.get('comment').trim();
+  if (!comment && (!stars || stars === had)) return tell(stars ? 'Change your stars or add a comment.' : 'Tap a star or write a comment.');
+  const m = { app: APP.id, id: newId(), phone: phoneId(), version: APP.version, stars: stars === had ? 0 : stars, kind: comment ? d.get('kind') : 'Rating', comment, admin: false, ...(d.get('about') ? { details: about } : {}) };
+  const box = store.get('outbox') || [], keep = x => store.set('outbox', [...box, x].slice(-20)), wants = shot && d.get('picture'), whole = wants && keep({ ...m, picture: shot });
+  if (!whole && !keep(m)) return tell('This phone wouldn’t save it. Check that private browsing is off.'); // when space is low, the words are kept without the picture
+  if (stars) store.set('stars', stars);
+  Working.show('Sending…'); const left = await sendBox();
+  fillFeed('<p>Is there anything else you’d like to tell us?</p><button class="btn main big" type="button" data-do="feedback">Send another</button>', 'Done');
+  Working.done(left ? 'Saved. It will be sent later, by itself.' : wants && !whole ? 'Sent, but without the picture. This phone is low on space.' : 'Sent. Thank you!');
+});
 let sending = null;
 const sendBox = () => sending ||= (async () => {
   let box = store.get('outbox') || [];
   while (APP.inbox && box.length) {
-    let ok = false; try { const r = await fetch(APP.inbox, { method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(box[0]), signal: AbortSignal.timeout(20000) }); ok = (await r.json()).ok === true; } catch { /* no signal */ }
+    let ok = false, reply = null; try { const r = await fetch(APP.inbox, { method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(box[0]), signal: AbortSignal.timeout(20000) }); reply = await r.json(); ok = reply.ok === true; } catch { /* no signal */ }
+    if (!ok && box[0].picture && /too long/i.test(reply?.error || '')) { delete box[0].picture; store.set('outbox', box); continue; } // the words matter more than the picture
     if (!ok) break; const id = box[0].id; box = (store.get('outbox') || []).filter(m => m.id !== id); store.set('outbox', box);
   }
   return box.length;
@@ -659,7 +712,7 @@ function installHtml() {
   if (window.claude) return '<p>Installing works once the app is on its own web address.</p>';
   const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), android = /Android/.test(ua);
   const W = [['Android phone', ['Open this page in Chrome.', 'Tap the three dots at the top right.', 'Tap <b>Add to Home screen</b> or <b>Install app</b>.', 'Tap <b>Install</b>.'], android], ['iPhone or iPad', ['Open this page in Safari.', 'Tap the Share button, the square with an arrow pointing up.', 'Scroll down and tap <b>Add to Home Screen</b>.', 'Tap <b>Add</b>.'], ios], ['Computer', ['Open this page in Chrome or Edge.', 'Click the install icon at the right end of the address bar.', 'Click <b>Install</b>.'], !ios && !android]];
-  return `<p>It opens from its own icon and works without a signal.${ios ? ' Do this before you add your activities, because the installed app keeps its own list.' : ''}</p>${offerInstall ? '<button class="btn main big" data-do="install">Install now</button>' : ''}${W.sort((a, b) => b[2] - a[2]).map(w => `<h2>${w[0]}</h2><ol class="tips">${w[1].map(t => `<li>${t}</li>`).join('')}</ol>`).join('')}`;
+  return `<p>It opens from its own icon and works without a signal.${ios ? ' Do this before you add your activities, because the installed app keeps its own list.' : ''}</p>${offerInstall ? '<button data-safe class="btn main big" data-do="install">Install now</button>' : ''}${W.sort((a, b) => b[2] - a[2]).map(w => `<h2>${w[0]}</h2><ol class="tips">${w[1].map(t => `<li>${t}</li>`).join('')}</ol>`).join('')}`;
 }
 async function install() { const o = offerInstall; if (!o) return; offerInstall = null; o.prompt(); try { await o.userChoice; } catch { /* closed */ } draw('h1'); }
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); offerInstall = e; });
@@ -669,7 +722,7 @@ async function send(t, text) {
   if (navigator.share && !window.claude) { try { await navigator.share({ title: t, text, url: APP.url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
   try { await navigator.clipboard.writeText(text + ' ' + APP.url); toast('Copied. Paste it into a message.'); } catch { toast(APP.url); }
 }
-const shareSheet = () => open('Share this app', '<img class="qr" src="qr.svg" alt="QR code that opens Fun Roulette" width="230" height="230"><p class="center">Someone nearby can point their camera at this. Your activities and photos aren\'t shared.</p><button class="btn main big" data-foot data-do="sharelink">Send the link</button>');
+const shareSheet = () => open('Share this app', '<img class="qr" src="qr.svg" alt="QR code that opens Fun Roulette" width="230" height="230"><p class="center">Someone nearby can point their camera at this. Your activities and photos aren\'t shared.</p><button data-safe class="btn main big" data-foot data-do="sharelink">Send the link</button>');
 const asData = b => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(b); });
 async function backup() {
   if (window.claude) return toast('Backups work once the app is on its own web address.');
@@ -712,7 +765,7 @@ const DO = {
   unpause: b => { const f = byId(b.dataset.id); f.paused = false; close(); later('h1'); toast(f.name + ' is back on the wheel.'); }, putaway: b => { const f = byId(b.dataset.id); f.paused = true; close(); landed = null; later('h1'); toast(f.name + ' is put away.'); },
   remove: b => { const f = byId(b.dataset.id); ask(`Remove ${esc(f.name)}?`, 'It comes off your list, with its photo. What you\'ve already done stays in My fun.', 'Remove', () => { D.things = D.things.filter(x => x !== f); photos.drop(f.id).catch(() => {}); landed = null; later('h1'); }, 'danger'); },
   unpick: b => { if (RUN?.pick === b.dataset.id) return toast('That one is still going.'); D.picks = D.picks.filter(p => p.id !== b.dataset.id); save(); draw(); historySheet(); },
-  help: helpSheet, news: () => newsSheet(), setup: installSheet, credits: creditsSheet, apps: () => { const a = document.createElement('a'); a.href = APP.more; a.target = '_blank'; a.rel = 'noopener'; a.click(); }, feedback: feedbackSheet, vote: () => Vote.show(), share: shareSheet, sharelink: () => send('Fun Roulette', 'Can\'t decide what to do? Spin for it:'),
+  help: helpSheet, news: () => newsSheet(), setup: installSheet, credits: creditsSheet, apps: () => { const a = document.createElement('a'); a.href = APP.more; a.target = '_blank'; a.rel = 'noopener'; a.click(); }, feedback: feedbackSheet, feedclose: () => feed.close(), vote: () => Vote.show(), share: shareSheet, sharelink: () => send('Fun Roulette', 'Can\'t decide what to do? Spin for it:'),
   moresheet: moreSheet, addsheet: () => { if (!spinning) addSheet(); }, filtersheet: filterSheet, set: b => setSheet(b.dataset.id), history: historySheet, keepsamples: () => { D.seen.exnote = true; later('h1'); toast('You can remove them later in Settings.'); },
   tour: b => startTour(b.dataset.id), tournext: () => { if (T.last) tour.close(); else { T.i++; showTour(); } }, tourback: () => { T.i--; showTour(); }, tourend: () => tour.close(),
   loadsamples: () => { close(); loadSamples(); landed = null; later('h1'); toast('Examples added.'); },
@@ -766,15 +819,15 @@ const newer = (a, b) => { const x = String(a).split('.'), y = String(b).split('.
 const notesHtml = (list, from) => list.map(n => `<details ${n === list[0] || (from && newer(n.version, from)) ? 'open' : ''}><summary>Version ${esc(n.version)}, ${esc(n.date)}${from && newer(n.version, from) ? ' <span class="tag soon">New</span>' : ''}</summary><div class="in">${helpList(n.items.map(esc))}</div></details>`).join('');
 function newsSheet() {
   const next = waiting ? waiting.notes.filter(n => newer(n.version, VERSION)) : [];
-  open('What\'s new', `<p>You have version ${VERSION}.</p>${waiting ? `<h3>Ready to install</h3><div>${notesHtml(next, VERSION)}</div><h3>Already installed</h3>` : ''}<div>${notesHtml(APP.notes, cameFrom)}</div><button class="btn main big" data-foot data-do="${waiting ? 'update' : 'checkupdate'}">${waiting ? 'Update now' : 'Check for updates'}</button>`);
+  open('What\'s new', `<p>You have version ${VERSION}.</p>${waiting ? `<h3>Ready to install</h3><div>${notesHtml(next, VERSION)}</div><h3>Already installed</h3>` : ''}<div>${notesHtml(APP.notes, cameFrom)}</div><button data-safe class="btn main big" data-foot data-do="${waiting ? 'update' : 'checkupdate'}">${waiting ? 'Update now' : 'Check for updates'}</button>`);
 }
-const banner = (html, btns) => { $('#update').innerHTML = `<p>${html}</p><div class="row">${btns}<button class="btn" data-do="news">What's new</button><button class="btn" data-do="later">${waiting ? 'Later' : 'OK'}</button></div>`; };
+const banner = (html, btns) => { $('#update').innerHTML = `<p>${html}</p><div class="row">${btns}<button data-safe class="btn" data-do="news">What's new</button><button data-safe class="btn" data-do="later">${waiting ? 'Later' : 'OK'}</button></div>`; };
 async function offerUpdate() {
   const w = reg?.waiting; if (!w || !SW.controller || waiting?.w === w) return;
   const about = await new Promise(ok => { const c = new MessageChannel(); c.port1.onmessage = e => ok(e.data); w.postMessage('about', [c.port2]); setTimeout(() => ok(null), 3000); });
   if (!about) return; if (about.version === VERSION) { w.postMessage('update'); return; }
   waiting = { w, version: about.version, notes: about.notes || [] };
-  banner(`<b>Update ready: ${VERSION} to ${esc(about.version)}</b><br>${esc(waiting.notes[0]?.main || 'Small fixes.')}`, '<button class="btn" data-do="update">Update now</button>');
+  banner(`<b>Update ready: ${VERSION} to ${esc(about.version)}</b><br>${esc(waiting.notes[0]?.main || 'Small fixes.')}`, '<button data-safe class="btn" data-do="update">Update now</button>');
 }
 async function startUpdates() {
   const last = store.get('version'); if (last && newer(VERSION, last)) { cameFrom = last; banner(`<b>Updated to version ${VERSION}</b>`, ''); }
@@ -806,5 +859,6 @@ draw(); loadPhotos(); startUpdates();
 if (!D.seen.wizard) wizard(0); else if (RUN) doingSheet(); else if (PLAN) nextUp(); else if (location.hash === '#add') addSheet(); else maybeTour();
 if (RUN) startBeat();
 checkSky();
-if (location.hash) try { history.replaceState(null, '', location.pathname); } catch { /* fine */ }
+if (location.hash) try { history.replaceState(history.state, '', location.pathname); } catch { /* fine */ }
+Back.start({ back: goBack, depth });
 })();
