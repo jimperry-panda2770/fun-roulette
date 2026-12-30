@@ -3,13 +3,19 @@
 self.APP = {
   id: 'fun-roulette',
   name: 'Fun Roulette',
-  version: '1.4.0',
+  version: '1.5.0',
   url: 'https://jimperry-panda2770.github.io/fun-roulette/',
   // The address that receives feedback. It adds feedback and votes, and gives back only the ideas chosen for the voting list.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
   // The page that lists all the apps. The menu and About this app link to it.
   more: 'https://jimperry-panda2770.github.io/app-list/',
   notes: [
+    { version: '1.5.0', date: 'December 30, 2026', main: 'Pick your usual in one tap, and find calmer things for a hard day.', items: [
+      'My usual is a new button on the Spin screen. It skips the wheel when you already know what you want to do.',
+      'It’s what you do most. To choose it yourself, open Activities, tap the three dots, then Make this my usual.',
+      'Something calm is a new choice under Spin. It starts with your Relax activities, and you can mark any other one as calm.',
+      'The app doesn’t save or send how you feel.'
+    ] },
     { version: '1.4.0', date: 'December 30, 2026', main: 'Your phone’s Back button works, and Feedback is on every screen.', items: [
       'Your phone’s Back button closes what’s open, or goes back one screen. It asks first if you typed something. On the Spin screen, press it twice to leave.',
       'The Feedback speech bubble is on every screen and pop-up, even during setup. It opens on top, so nothing you typed is lost, and you can send another.',
