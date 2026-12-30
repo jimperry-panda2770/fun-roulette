@@ -183,7 +183,7 @@ html[data-tab=spin] body { height: 100dvh; } main.spin { flex: 1 0 auto; max-wid
 .hero h1 { font-size: 1.75rem; } .hero h1.result { font-size: clamp(1.6rem, 8.6vw, 2.2rem); line-height: 1.08; overflow-wrap: anywhere; }
 .wheelbox { flex: 1 1 0; min-height: 7.5rem; max-height: 30rem; } .hero > .wheelbox { max-width: 30rem; } .wheelbox svg { display: block; width: 100%; height: 100%; } #disc { transform-origin: 0 0; }
 .hero .btn.big { min-height: 60px; font-size: 1.3rem; flex: none; } .hero .btn:not(.main) { background: var(--paper); } .hero .pair { margin: 0; }
-.chip { font: inherit; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 46px; padding: 0 1.1rem; border: 2px solid var(--ink); border-radius: 23px; background: none; color: var(--ink); } .hero > .chip { width: auto; }
+.chip, .usual { font: inherit; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 46px; padding: 0 1.1rem; border: 2px solid var(--ink); border-radius: 23px; background: none; color: var(--ink); } .hero > .chip { width: auto; }
 .links { display: flex; justify-content: center; flex-wrap: wrap; gap: 0 1.2rem; } .hero .link { color: var(--ink); } .link.inline { min-height: 0; padding: .3rem .1rem; }
 .once { display: flex; align-items: center; gap: .5rem; padding: .4rem .5rem .4rem .8rem; border-radius: 12px; background: var(--paper); text-align: left; line-height: 1.25; } .once p { flex: 1; font-size: .95rem; } .once .btn { min-height: 44px; padding: .3rem .7rem; font-size: .95rem; }
 
@@ -256,7 +256,7 @@ fieldset > .chips:has([name=t]) { display: grid; grid-template-columns: repeat(a
 .tiles .btn { min-height: 88px; }
 [hidden] { display: none !important; }
 .hero { position: relative; } .hero > .speak { position: absolute; top: .3rem; right: .4rem; width: 44px; color: var(--ink); } .hero > .speak.on { color: var(--on-go); }
-.chiprow { display: flex; justify-content: center; align-items: center; gap: .3rem; } .chiprow .speak { color: var(--ink); } .chiprow .speak.on { color: var(--on-go); }
+.chiprow { display: flex; justify-content: center; align-items: center; gap: .3rem; } .usual { max-width: 100%; } .usual > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .chiprow .speak { color: var(--ink); } .chiprow .speak.on { color: var(--on-go); }
 
 /* ---------- Plans, goals and huzzahs ---------- */
 .hrow { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; } .hrow .speak { color: var(--ink); } .hrow .speak.on { color: var(--on-go); } .chiprow { flex-wrap: wrap; gap: .5rem; } .chiprow .chip { padding-inline: .95rem; } .chiprow > :only-child { margin: auto; }
@@ -295,6 +295,8 @@ fieldset > .chips:has([name=t]) { display: grid; grid-template-columns: repeat(a
   .landed .hero .num { display: none; }
   .hero { padding: 6px 1rem 6px 44%; gap: 4px; } .hero > * { max-width: none; } .hero h1 { font-size: 24px; } .hero h1.result { font-size: 28px; }
   .hero > :is(.wheelbox, .shot) { position: absolute; left: 1rem; top: 8px; bottom: 8px; width: calc(44% - 2rem); max-width: none; min-height: 0; max-height: calc(100dvh - var(--nav) - 64px); }
-  .hero .btn, .hero .chip { min-height: 44px; padding-block: 2px; } .hero .btn.big { min-height: 48px; font-size: 1.15rem; } .hero p { line-height: 1.25; } .links .link { min-height: 44px; padding: 0; }
+  .hero .btn, .hero :is(.chip, .usual) { min-height: 44px; padding-block: 2px; } .hero .btn.big { min-height: 48px; font-size: 1.15rem; } .hero p { line-height: 1.25; } .links .link { min-height: 44px; padding: 0; }
   :is(html[data-text=xl], html[data-text=xxl]) .hero h1 { font-size: 24px; } :is(html[data-text=xl], html[data-text=xxl]) .hero h1.result { font-size: 28px; } :is(html[data-text=xl], html[data-text=xxl]) .hero .btn.big { font-size: 24px; }
 }
+/* My usual adds a line under Spin. On a short phone the wheel gives up some room for it. */
+@media (max-height: 600px) and (orientation: portrait) { .hero:has(.usual) { gap: 4px; padding-block: 4px; } .hero:has(.usual) .wheelbox { min-height: 56px; } .hero:has(.usual) .chiprow { gap: 4px; } .hero:has(.usual) :is(.chip, .usual) { min-height: 44px; padding-block: 0; line-height: 1.1; } }
