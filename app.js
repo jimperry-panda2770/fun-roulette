@@ -61,7 +61,7 @@ function tidy(x) {
   const s = d.settings; s.look = pick(LOOKS, s.look, 'playground'); s.text = pick(TEXTS, s.text, 'normal'); s.mode = ['phone', 'light', 'dark'].includes(s.mode) ? s.mode : 'phone'; s.font = ['plain', 'atkinson', 'lexend'].includes(s.font) ? s.font : 'plain'; s.motion = ['phone', 'full', 'gentle', 'off'].includes(s.motion) ? s.motion : 'phone';
   return d;
 }
-function read() { try { localStorage.getItem('x'); } catch { canSave = false; } const x = store.get('data'); return x && typeof x === 'object' ? tidyLater(x) : fresh(); }
+function read() { try { localStorage.getItem('x'); } catch { canSave = false; } const x = Saves.read(APP.id + '.data', undefined, APP.id + '.damaged'); return x ? tidyLater(x) : fresh(); }
 function tidyLater(x) { try { return tidy(x); } catch { store.set('damaged', x); return fresh(); } }
 function save() { canSave = store.set('data', D); }
 
@@ -602,7 +602,7 @@ const HELP = {
   things: ['Activities', ['Tap <b>Add</b> to type something, or <b>Pick from ideas</b> for a list to tap.', 'Pick one time, a few times, or none. For something else, like 25 minutes, open <b>Edit</b>.', 'Behind the <b>three dots</b>, add a photo of a toy or a place. It shows when the wheel lands on it.', 'A <b>reminder</b> can say where something is, who to ask, or how to start.', '<b>Put away for now</b> keeps something off the wheel, like a toy that needs batteries.', 'Search finds words in names and reminders.']],
   fun: ['My fun', ['Everything you start counts as one time.', 'Longer bars are things you do more. The time under the count is how long you\'ve spent.', 'You get a <b>Huzzah</b> when you try something new, do something you haven\'t done in two weeks, get moving, or take a break from screens.', '<b>Little goals</b> are for the week: try something new, get moving 3 times, and do 5 things off screen. They start fresh on Sunday, and nothing is lost if you miss one. You can hide them in Settings.', 'Getting moving counts exercise, plus playing or yard work outside.', '<b>See every time</b> lets you remove one.', 'To make what you love come up more often, open Settings, then <b>Favorites</b>.']],
   settings: ['Settings', ['Tap a setting to open it. The words beside it show how it\'s set now.', '<b>Colors</b> has six themes, light and dark, and high contrast. <b>Text</b> has four sizes and three kinds of lettering.', 'The <b>letter A with sound waves</b> reads a screen aloud in your phone\'s own voice. Tap it again to stop.', '<b>Setup and walkthroughs</b> runs the setup wizard or any walkthrough again.', '<b>Backup and erase</b> saves everything, photos included, to a file. Clearing your browser\'s data erases what isn\'t backed up.']],
-  privacy: ['Privacy', ['Your activities, photos and history stay on this phone. There are no accounts, ads or tracking.', 'If you turn on the weather check, your general area, rounded to about 7 miles, is sent to Open-Meteo to get the weather. The app doesn\'t keep it.', 'If you send feedback, it includes your stars, your comment and the app\'s version, but not your name or email.']],
+  privacy: ['Privacy', ['Your activities, photos and history stay on this phone. There are no accounts, ads or tracking.', 'If you turn on the weather check, your general area, rounded to about 7 miles, is sent to Open-Meteo to get the weather. The app doesn\'t keep it.', 'If you send feedback, it includes your stars, your comment, the app\'s version and a random number that stays the same for this app on this phone. It doesn\'t include your name or email.']],
   updates: ['Installing and updates', ['Open <b>More</b>, then <b>Put it on your phone</b>. It then works without a signal.', 'When there\'s an update, a message shows your version, the new one and the main change. It installs when you tap <b>Update now</b>, and your activities stay as they are.']]
 };
 function helpSheet() {
@@ -628,7 +628,7 @@ function feedbackSheet() {
   open('Feedback', `<form><fieldset class="stars"><legend>How do you like it?</legend>${[1, 2, 3, 4, 5].map(n => `<label><input type="radio" name="stars" value="${n}" ${n === had ? 'checked' : ''}><span class="sr">${n} ${n === 1 ? 'star' : 'stars'}: ${WORDS5[n]}</span>${icon('star')}</label>`).join('')}<output>${had ? WORDS5[had] : 'Tap a star'}</output></fieldset>
     <fieldset><legend>What would you like to tell us?</legend>${seg('kind', { Idea: 'Idea', Problem: 'Problem', Question: 'Question' }, 'Idea')}</fieldset>
     <label>Comment <span class="soft">(optional)</span><textarea name="comment" rows="4" maxlength="1000"></textarea></label>
-    <p class="error" role="alert"></p><p class="soft small">Sends your stars, comment and the app’s version. No name or email.${waiting ? ` ${waiting} waiting to be sent.` : ''}</p><button class="btn main big" type="submit">Send</button></form>`, async (d, f) => {
+    <p class="error" role="alert"></p><p class="soft small">Sends your stars, comment, the app’s version and a random number for this phone. No name or email.${waiting ? ` ${waiting} waiting to be sent.` : ''}</p><button class="btn main big" type="submit">Send</button></form>`, async (d, f) => {
     const stars = +d.get('stars') || 0, comment = d.get('comment').trim();
     if (!comment && (!stars || stars === had)) throw stars ? 'Change your stars or add a comment.' : 'Tap a star or write a comment.';
     const box = store.get('outbox') || []; box.push({ app: APP.id, id: newId(), phone: phoneId(), version: APP.version, stars: stars === had ? 0 : stars, kind: comment ? d.get('kind') : 'Rating', comment, admin: false });
@@ -719,7 +719,7 @@ const DO = {
   sound: () => { const s = D.settings; s.sound = !s.sound; save(); const y = scrollY; if (!spinning) { draw('#sound'); scrollTo(0, y); } if (s.sound) ding(); else $('#sound').classList.add('flash'); toast(s.sound ? 'Sound is on.' : 'Sound is off.'); },
   wizard: () => wizard(0), wizback: () => wizard(wiz - 1), close, backup: () => Working.run('Making the backup…', backup, 120), checkupdate: () => checkUpdate(true), update: applyUpdate, later: () => { $('#update').innerHTML = ''; },
   less: b => stepBy(b, -1), moretime: b => stepBy(b, 1),
-  erase: () => ask('Erase everything?', 'Every activity, photo and all history on this phone will be gone. This can\'t be undone unless you saved a backup.', 'Erase everything', () => { photos.clear().catch(() => {}); PLAN = null; keepPlan(); dropRun(); SKY = null; store.set('sky', null); D = fresh(); D.seen.samples = true; landed = null; save(); tab = 'spin'; draw(); wizard(0); }, 'danger')
+  erase: () => ask('Erase everything?', 'Every activity, photo and all history on this phone will be gone. This can\'t be undone unless you saved a backup.', 'Erase everything', () => { photos.clear().catch(() => {}); PLAN = null; keepPlan(); dropRun(); SKY = null; store.set('sky', null); store.set('damaged', null); D = fresh(); D.seen.samples = true; landed = null; save(); tab = 'spin'; draw(); wizard(0); }, 'danger')
 };
 const pickAny = f => f.times.length ? f.times[Math.floor(Math.random() * f.times.length)] : 0;
 document.addEventListener('click', e => {
