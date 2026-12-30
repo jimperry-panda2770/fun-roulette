@@ -12,7 +12,7 @@ Can't decide what to do? Spin. List the things you like, from a 10-minute walk t
 
 ## Privacy
 
-Each phone keeps its own activities, photos and history. There are no accounts. The weather check is off until someone turns it on, and sends only a general area, rounded to about 7 miles, to Open-Meteo. Feedback sends stars, a comment, the app's version and a random number for that phone, never a name or email. Clearing the browser's data erases everything, so save a backup in Settings now and then.
+Each phone keeps its own activities, photos and history. There are no accounts. The weather check is off until someone turns it on, and sends only a general area, rounded to about 7 miles, to Open-Meteo. Feedback sends stars, a comment, the app's version and a random number for that phone, never a name or email. It can also send the screen and settings in use, which people see and can untick, and a picture of the screen only when they tick it. Words and photos are covered in the picture. Clearing the browser's data erases everything, so save a backup in Settings now and then.
 
 ## Updating it
 
@@ -25,6 +25,8 @@ Raise `version` and add a note at the top of the list in `version.js`. Phones th
 - `ideas.js`: the list of ideas, and the words that sort activities into kinds
 - `saves.js`: warns when what was saved is damaged, and keeps a copy. The same in every app that has it
 - `vote.js`, `vote.css`: vote on ideas. The list comes from the App Feedback script. The same in every app that has it
+- `back.js`, `back.css`: the phone's Back button. From the shared kit in PWA-Template, unchanged
+- `snapshot.js`: the covered picture for feedback. From the shared kit in PWA-Template, unchanged. Only parts marked `data-safe` show, so never mark anything a person typed
 - `sw.js`: opens the app without a signal and handles updates
 - `manifest.webmanifest`, the `icon-` files, `qr.svg`: installing and sharing
 
