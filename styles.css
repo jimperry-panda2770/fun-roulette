@@ -284,12 +284,15 @@ fieldset > .chips:has([name=t]) { display: grid; grid-template-columns: repeat(a
   :is(html[data-text=xl], html[data-text=xxl]) .hero h1 { font-size: 26px; } :is(html[data-text=xl], html[data-text=xxl]) .hero h1.result { font-size: 30px; }
   :is(html[data-text=xl], html[data-text=xxl]) .landed .wheelbox { display: none; } :is(html[data-text=xl], html[data-text=xxl]) .hero .answer .long { font-size: 1.1rem; margin: 0; }
 }
+/* However long a name is, the main button under an answer stays above the menu */
+.landed .hero .btn.main { position: sticky; bottom: calc(var(--nav) + 6px); z-index: 1; }
 /* The smallest phones, at standard text */
 @media (max-height: 600px) and (orientation: portrait) { .landed .hero { gap: 4px; padding-block: 4px; } .landed .wheelbox { min-height: 72px; } .landed .hero .btn { min-height: 46px; } .landed .hero .btn.big { min-height: 50px; } .landed .links .link { min-height: 44px; padding: 0; } }
 /* A phone on its side: the wheel or photo sits beside the words and buttons, and the bars are thinner */
 @media (max-height: 500px) and (min-width: 560px) {
   html { --nav: calc(48px + env(safe-area-inset-bottom)); } header.top { min-height: 48px; } header.top button { height: 46px; }
   nav.tabs button { display: flex; align-items: center; justify-content: center; gap: 6px; max-width: 12rem; } nav.tabs .add .pill { margin-top: 0; height: 32px; } .pill { width: 44px; }
+  .landed .hero .num { display: none; }
   .hero { padding: 6px 1rem 6px 44%; gap: 4px; } .hero > * { max-width: none; } .hero h1 { font-size: 24px; } .hero h1.result { font-size: 28px; }
   .hero > :is(.wheelbox, .shot) { position: absolute; left: 1rem; top: 8px; bottom: 8px; width: calc(44% - 2rem); max-width: none; min-height: 0; max-height: calc(100dvh - var(--nav) - 64px); }
   .hero .btn, .hero .chip { min-height: 44px; padding-block: 2px; } .hero .btn.big { min-height: 48px; font-size: 1.15rem; } .hero p { line-height: 1.25; } .links .link { min-height: 44px; padding: 0; }
