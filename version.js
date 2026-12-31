@@ -3,13 +3,19 @@
 self.APP = {
   id: 'fun-roulette',
   name: 'Fun Roulette',
-  version: '1.5.0',
+  version: '1.5.1',
   url: 'https://jimperry-panda2770.github.io/fun-roulette/',
   // The address that receives feedback. It adds feedback and votes, and gives back only the ideas chosen for the voting list.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
   // The page that lists all the apps. The menu and About this app link to it.
   more: 'https://jimperry-panda2770.github.io/app-list/',
   notes: [
+    { version: '1.5.1', date: 'December 31, 2026', main: 'Bringing back a backup is safer, and the largest words fit on small phones.', items: [
+      'If a backup doesn’t fit on your phone, the app says so and changes nothing. Before, it could say Restored, and your earlier photos were gone.',
+      'With the largest words on a small phone, the menu at the bottom works from Activities again.',
+      'Words stay inside their buttons. Where there isn’t room side by side, buttons sit below each other.',
+      'The time left stays inside its ring on small phones, and the round choices are easier to tap.'
+    ] },
     { version: '1.5.0', date: 'December 30, 2026', main: 'Pick your usual in one tap, and find calmer things for a hard day.', items: [
       'My usual is a new button on the Spin screen. It skips the wheel when you already know what you want to do.',
       'It’s what you do most. To choose it yourself, open Activities, tap the three dots, then Make this my usual.',

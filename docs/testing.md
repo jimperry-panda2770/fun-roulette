@@ -37,15 +37,6 @@ The tests never reach the weather service, feedback or voting. Their activities,
 
 A new screen that shows words from people, files or a service belongs in `everyScreen` in `injection.spec.js`. Nothing adds it by itself.
 
-## Known and not fixed yet
-
-The tests found these in version 1.5.0. They are written down as known, so the checks can pass, and a test fails if one gets worse. When you fix one, take it out of the test and out of this list.
-
-- **Bringing back a backup on a full phone says "Restored", but nothing was kept,** and the photos from before are already gone. `data.spec.js` marks this test as one that should fail.
-- **On the smallest phones, 320 wide, with the largest words, the menu at the bottom doesn't work from Activities.** The list is wider than the screen, the page stretches, and a tap on My fun starts an activity instead. `layout.spec.js` marks this test as one that should fail on a phone.
-- On phones up to 390 wide with the largest words, some words stick out of their button, and at 320 wide a few screens scroll a little sideways. At 320 wide with wide lettering, Activities in the bottom menu does too. `KNOWN` in `layout.spec.js` lists them, with how much.
-- In the last step of setup, the round buttons for Wheel motion are smaller than 24 by 24 on a small phone. Tapping the words beside them works too.
-
 ## Which browser
 
 The tests run in **Chromium**, the engine inside Chrome and Edge. It is the only engine our apps support. Each test runs twice: at a computer's size (`chromium`) and at a phone's size with touch (`phone`).

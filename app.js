@@ -75,6 +75,14 @@ const photos = {
   async put(id, blob) { await this.run('readwrite', s => s.put(blob, id)); this.show(id, blob); },
   async drop(id) { URL.revokeObjectURL(PICS.get(id)); PICS.delete(id); await this.run('readwrite', s => s.delete(id)); },
   async clear() { PICS.forEach(u => URL.revokeObjectURL(u)); PICS.clear(); await this.run('readwrite', s => s.clear()); },
+  // Puts new photos in place of all the old ones, together with the rest: `keep` saves that, and says whether it could. Either everything is kept, or the old photos all stay
+  async replace(list, keep) {
+    const db = await this.open(); await new Promise((ok, no) => {
+      const t = db.transaction('photos', 'readwrite'), s = t.objectStore('photos'); t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error || 'full');
+      try { let last = s.clear(); for (const [id, b] of list) last = s.put(b, id); last.onsuccess = () => { if (!keep()) t.abort(); }; } catch { t.abort(); }
+    });
+    PICS.forEach(u => URL.revokeObjectURL(u)); PICS.clear(); for (const [id, b] of list) this.show(id, b);
+  },
   async all() { const keys = await this.run('readonly', s => s.getAllKeys()), vals = await this.run('readonly', s => s.getAll()); return keys.map((k, i) => [k, vals[i]]); }
 };
 async function loadPhotos() { try { for (const [id, blob] of await photos.all()) if (byId(id)?.pic) photos.show(id, blob); else photos.drop(id).catch(() => {}); } catch { /* photos can't be kept in this browser */ } if (PICS.size && !spinning && !sheet.open && !tour.open) draw(); }
@@ -742,10 +750,15 @@ async function restore(file) {
   try {
     const x = JSON.parse(await file.text()); if (x?.app !== APP.id || !Array.isArray(x.data?.things)) throw 0;
     const d = tidy(x.data); ask('Restore this backup?', `It has ${d.things.length} activities and ${d.picks.length} times done. They replace what's on this phone now.`, 'Restore', () => Working.run('Bringing back your backup…', async () => {
+      const old = D, pics = []; let lost = 0, kept = false; d.seen.samples = true;
+      for (const f of d.things) if (f.pic) { try { const [, b64] = /^data:image\/jpeg;base64,([\w+/=]+)$/.exec(x.photos?.[f.id]) || []; if (!b64) throw 0; pics.push([f.id, new Blob([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], { type: 'image/jpeg' })]); } catch { f.pic = false; lost++; } }
+      const keep = () => kept = store.set('data', d);
+      let room = true; try { await photos.open(); } catch { room = false; } // some private windows can't keep photos at all
+      if (!room) { lost += pics.length; for (const f of d.things) f.pic = false; keep(); }
+      else try { await photos.replace(pics, keep); } catch { if (kept) store.set('data', old); kept = false; }
+      if (!kept) return Working.fail('This backup couldn’t be brought back. The phone may be out of room. Nothing was changed.');
       PLAN = null; keepPlan(); if (RUN) dropRun(); else tick();
-      D = d; D.seen.samples = true; let lost = 0; try { await photos.clear(); } catch { /* none kept */ }
-      for (const f of D.things) if (f.pic) { try { const [, b64] = /^data:image\/jpeg;base64,([\w+/=]+)$/.exec(x.photos?.[f.id]) || []; if (!b64) throw 0; await photos.put(f.id, new Blob([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], { type: 'image/jpeg' })); } catch { f.pic = false; lost++; } }
-      save(); landed = null; draw('h1'); toast(lost ? `Restored, but ${lost} photos couldn't be.` : 'Restored.');
+      D = d; canSave = true; landed = null; draw('h1'); toast(lost ? `Restored, but ${lost} ${lost === 1 ? 'photo' : 'photos'} couldn’t be.` : 'Restored.');
     }, 120));
   } catch { toast('That isn\'t a Fun Roulette backup file.'); }
 }

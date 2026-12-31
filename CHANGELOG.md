@@ -7,6 +7,18 @@ Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **
 
 Versions up to 1.5.0 were copied from `version.js` when this file was started.
 
+## [1.5.1] - 2026-12-31
+
+### Fixed
+- `restore()` now puts in the photos and the information as one step (`photos.replace()`). When either can't be kept, everything stays as it was, and the person is told. Before, it said Restored on a full phone, and the earlier photos were already removed.
+- A browser that can't keep photos at all still brings back the rest, and says how many photos it couldn't.
+- With the two largest text sizes on phones up to 480 wide: list rows wrap, so the page is no longer wider than the screen and the menu at the bottom can be tapped. Buttons in pairs, tiles, faces and the bottom of pop-ups go below each other when they don't fit.
+- The time left stays inside its ring on narrow phones.
+- Round choices are at least 24 by 24.
+
+### Saved data
+- Nothing changed in what is kept.
+
 ## [1.5.0] - 2026-12-30
 
 ### Changed
