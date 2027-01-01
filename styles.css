@@ -109,8 +109,8 @@ input:not([type=radio]):not([type=checkbox]), select, textarea { font: inherit; 
 textarea { min-height: 7rem; } input[type=file] { border-style: dashed; }
 fieldset { border: 0; margin: 0; padding: 0; }
 .choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .5rem; margin-top: .4rem; }
-.choices label { position: relative; border: 2px solid var(--edge); border-radius: 8px; padding: .6rem .7rem .6rem 2.5rem; background: var(--paper); min-height: 50px; }
-.choices input { position: absolute; left: .75rem; top: .95rem; width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--go); }
+.choices label { position: relative; border: 2px solid var(--edge); border-radius: 8px; padding: .6rem .7rem .6rem max(2.5rem, 42px); background: var(--paper); min-height: 50px; }
+.choices input { position: absolute; left: .6rem; top: .8rem; width: max(1.15rem, 24px); height: max(1.15rem, 24px); margin: 0; accent-color: var(--go); }
 .choices label:has(:checked) { border-color: var(--go); background: var(--picked); box-shadow: inset 0 0 0 1px var(--go); }
 .choices label:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; } .choices input:focus-visible { outline: none; }
 .check { display: flex; gap: .7rem; align-items: center; min-height: 48px; } .check input { width: 1.5rem; height: 1.5rem; accent-color: var(--go); flex: none; }
@@ -138,7 +138,7 @@ progress { display: block; width: 100%; height: .9rem; accent-color: var(--go); 
 #how .choices .hint { display: block; }
 .num { font-weight: 700; font-size: 1.1rem; margin-bottom: .1rem; }
 .swatch { display: block; width: 3.2rem; height: 3.2rem; margin: 0 auto .35rem; border-radius: 50%; border: 3px solid var(--rim); }
-.looks .choices { grid-template-columns: repeat(3, minmax(0, 1fr)); } .looks .choices label { padding: .6rem .2rem; text-align: center; } .looks .choices input { top: .4rem; left: .4rem; }
+.looks .choices { grid-template-columns: repeat(3, minmax(0, 1fr)); } .looks .choices label { padding: .6rem .2rem; text-align: center; } .looks .choices input { top: .4rem; left: .4rem; width: 1.15rem; height: 1.15rem; }
 :is(html[data-text=xl], html[data-text=xxl]) .looks .choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media print { header.top, nav.tabs, #toast { display: none; } }
 @media (prefers-reduced-motion: reduce) { #sound.flash { animation-timing-function: step-end; } }
@@ -300,3 +300,16 @@ fieldset > .chips:has([name=t]) { display: grid; grid-template-columns: repeat(a
 }
 /* My usual adds a line under Spin. On a short phone the wheel gives up some room for it. */
 @media (max-height: 600px) and (orientation: portrait) { .hero:has(.usual) { gap: 4px; padding-block: 4px; } .hero:has(.usual) .wheelbox { min-height: 56px; } .hero:has(.usual) .chiprow { gap: 4px; } .hero:has(.usual) :is(.chip, .usual) { min-height: 44px; padding-block: 0; line-height: 1.1; } }
+
+/* ---------- The two largest text sizes on a narrow phone: nothing is wider than the screen ---------- */
+@media (max-width: 480px) {
+  :is(html[data-text=xl], html[data-text=xxl]) .btn { padding-inline: .4rem; } :is(html[data-text=xl], html[data-text=xxl]) .shead h2 { font-size: 1rem; }
+  /* A row in a list: the name first, and its buttons on a line below */
+  :is(html[data-text=xl], html[data-text=xxl]) .ledger.rows > li:has(.btn) { flex-wrap: wrap; } :is(html[data-text=xl], html[data-text=xxl]) .ledger.rows > li:has(.btn) .who { flex: 1 0 calc(100% - 48px - .7rem); } :is(html[data-text=xl], html[data-text=xxl]) .ledger.rows > li:not(:has(.thumb)) .who { flex-basis: 100%; } :is(html[data-text=xl], html[data-text=xxl]) .ledger.rows > li .btn { flex: 1 1 auto; }
+  /* Buttons beside each other share the room by how long their words are, and go below each other when that isn't enough */
+  :is(html[data-text=xl], html[data-text=xxl]) .foot { flex-wrap: wrap; } :is(html[data-text=xl], html[data-text=xxl]) .foot .btn { flex: 1 1 auto; min-width: min-content; }
+  :is(html[data-text=xl], html[data-text=xxl]) :is(.pair, .tiles) { grid-template-columns: minmax(0, 1fr); } :is(html[data-text=xl], html[data-text=xxl]) dialog .btn.big { font-size: 1.1rem; } .ring b { font-size: min(3.2rem, 14vw); }
+  :is(html[data-text=xl], html[data-text=xxl]) .faces { grid-template-columns: minmax(0, 1fr); } :is(html[data-text=xl], html[data-text=xxl]) .faces .btn { grid-template-columns: 44px minmax(0, 1fr); align-items: center; justify-items: start; min-height: 60px; text-align: left; }
+}
+/* On the smallest phones a long name in the menu at the bottom gets more room than a short one */
+@media (max-width: 340px) { nav.tabs button { flex-basis: auto; } :is(html[data-text=xl], html[data-text=xxl]) .looks .choices { grid-template-columns: minmax(0, 1fr); } }

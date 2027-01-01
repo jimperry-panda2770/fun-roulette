@@ -1,6 +1,6 @@
 {
   "name": "fun-roulette",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "private": true,
   "description": "Checks and tests for Fun Roulette. The app itself needs none of this.",
   "engines": {
