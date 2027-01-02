@@ -51,6 +51,9 @@ Commit titles start with the version when it changes: `v1.2.0: Add weekly totals
 - Major: people have to do something, or it can't be undone. Minor: something new. Patch: a fix.
 
 ## What the app needs to keep
+`npm run check:standards` says which of our shared standards this app doesn't have yet. It only warns. The answers are in `scripts/standards-here.json`. **Only Jim decides that a standard isn't for this app.**
+
+- Short messages go where they cover no button: `place()` in `app.js`. The walkthrough points at the real parts of the screen, in a box that keeps one height.
 - One big button gives one answer. The wheel shows only colors, so there is nothing to weigh up.
 - Nothing comes up twice until everything was seen. Not today lasts until tomorrow.
 - The countdown keeps the right time while the app is closed. A plan does too.

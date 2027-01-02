@@ -3,13 +3,17 @@
 self.APP = {
   id: 'fun-roulette',
   name: 'Fun Roulette',
-  version: '1.5.1',
+  version: '1.6.0',
   url: 'https://jimperry-panda2770.github.io/fun-roulette/',
   // The address that receives feedback. It adds feedback and votes, and gives back only the ideas chosen for the voting list.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
   // The page that lists all the apps. The menu and About this app link to it.
   more: 'https://jimperry-panda2770.github.io/app-list/',
   notes: [
+    { version: '1.6.0', date: 'January 1, 2027', main: 'Short messages stay off the buttons, and the walkthrough is easier to follow.', items: [
+      'Short messages now find a place where they don’t cover a button. Tap one to close it, or have it read aloud.',
+      'In the walkthrough, Back and Next stay in the same place, and an X closes it.'
+    ] },
     { version: '1.5.1', date: 'December 31, 2026', main: 'Bringing back a backup is safer, and the largest words fit on small phones.', items: [
       'If a backup doesn’t fit on your phone, the app says so and changes nothing. Before, it could say Restored, and your earlier photos were gone.',
       'With the largest words on a small phone, the menu at the bottom works from Activities again.',
