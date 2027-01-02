@@ -8,6 +8,7 @@
 | `npm run lint` | Common code mistakes and unsafe habits (ESLint) | Seconds |
 | `npm run check:pwa` | Manifest, icons, offline list, links, version, security policy | Seconds |
 | `npm run check:kit` | This app doesn't use the shared kit yet. The check is ready for when it does | Seconds |
+| `npm run check:standards` | Which of our standards this app doesn't have yet. It only warns. See [Standards](https://github.com/jimperry-panda2770/PWA-Template/blob/main/docs/standards.md) | Seconds |
 | `npm run check:production` | Secrets, leftovers and size | Seconds |
 | `npm run test:unit` | Sorting what people type into kinds, and that the checks themselves work | Seconds |
 | `npm run checks` | All of the above | About ten seconds |
@@ -24,6 +25,7 @@ There is no build, so "production build" means: serve the real files in a folder
 | --- | --- |
 | `app.spec.js` | Spinning, activities, the countdown, planning, the weather with pretend answers, My fun, setup on a new phone, Help |
 | `data.spec.js` | Saved information, the first version's, damage, a full phone, photos, backups, erasing |
+| `walk.spec.js` | The walkthrough's buttons stay put, its title is on one line, and short messages cover no button |
 | `standards.spec.js` | The Back button, System, feedback on every screen, exactly what is sent, and that the picture never shows a word someone typed |
 | `vote.spec.js` | Voting on ideas, with a pretend list |
 | `injection.spec.js` | Harmful code in names, reminders, backups, a saved plan, the weather's answer and messages. Also that the security policy blocks code that gets through |
